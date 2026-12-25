@@ -32,6 +32,7 @@ import {
   EventsInfo,
   AnnouncementsInfo,
   MilesCreditCardsInfo,
+  SavingsAccountsInfo,
 } from "./types";
 import {
   ApiEndpoint,
@@ -1205,4 +1206,38 @@ export function useGetMilesCreditCardsInfo() {
   };
 
   return [fetchStatus, milesCreditCardsInfo, getMilesCreditCardsInfo] as const;
+}
+
+export function useGetSavingsAccountsInfo() {
+  const [fetchStatus, setFetchStatus] = useState(FetchStatus.Idle);
+  const [savingsAccountsInfo, setSavingsAccountsInfo] =
+    useState<SavingsAccountsInfo>({
+      items: [],
+      updatedAt: "",
+    });
+  const getSavingsAccountsInfo = async () => {
+    try {
+      setFetchStatus(FetchStatus.Loading);
+
+      const axios = (await import("axios")).default;
+      const res = await axios.get(
+        `${API_URL}${ApiEndpoint.SavingsAccountsInfo}`,
+      );
+      const resData = res.data;
+
+      if (!resData || !resData?.updatedAt || !Array.isArray(resData?.items)) {
+        throw new Error("Invalid data");
+      }
+
+      setSavingsAccountsInfo({
+        ...resData,
+        updatedAt: formatDateTime(resData.updatedAt),
+      });
+      setFetchStatus(FetchStatus.Success);
+    } catch (err) {
+      setFetchStatus(FetchStatus.Failure);
+    }
+  };
+
+  return [fetchStatus, savingsAccountsInfo, getSavingsAccountsInfo] as const;
 }

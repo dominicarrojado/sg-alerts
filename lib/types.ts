@@ -512,3 +512,49 @@ export type MilesCreditCardsInfo = {
   items: MilesCreditCards;
   updatedAt: string;
 };
+
+export type SavingsRateTier = {
+  upTo: number | null;
+  rate: number;
+};
+
+export type SavingsRequirements = {
+  details: string;
+  salary?: number;
+  spend?: number;
+  spendBelow?: number;
+  totalTransactionsMin?: number;
+  totalTransactionsBelow?: number;
+  monthlySavingsIncrease?: number;
+  minimumBalance?: number;
+  eligibleCards?: string;
+};
+
+export type SavingsRoute = {
+  id: string;
+  requirements: SavingsRequirements;
+  tiers: Array<SavingsRateTier>;
+  referenceBalance: number;
+  annualisedRate: number;
+  effectiveFrom?: string;
+  effectiveTo?: string;
+};
+
+export type SavingsAccount = {
+  id: string;
+  bank: string;
+  name: string;
+  link: string;
+  sourceLinks: Array<string>;
+  minimumBalance: number;
+  fallBelowFee: number;
+  feeDetails: string;
+  verifiedAt: string;
+  routes: Array<SavingsRoute>;
+  upcomingRoutes: Array<SavingsRoute>;
+};
+
+export type SavingsAccountsInfo = {
+  items: Array<SavingsAccount>;
+  updatedAt: string;
+};
