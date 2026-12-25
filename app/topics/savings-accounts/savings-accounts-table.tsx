@@ -17,29 +17,31 @@ import { Alert, AlertTitle } from "@/components/ui/alert";
 import { useGetSavingsAccountsInfo } from "@/lib/api-hooks";
 import { formatMoney } from "@/lib/number";
 import { getRequirementLabels } from "@/lib/savings-accounts";
+import { cn } from "@/lib/utils";
 import { FetchStatus } from "@/lib/enums";
-import { SavingsAccount, SavingsRoute } from "@/lib/types";
+import { SavingsRequirements, SavingsRoute } from "@/lib/types";
 
-const formatRate = (route: SavingsRoute) =>
-  `${route.annualisedRate.toLocaleString("en-SG")}% p.a.`;
-
-function getAccountSummary({ routes }: SavingsAccount) {
-  const highestRoute = routes.reduce<SavingsRoute | undefined>(
+const getHighestRoute = (routes: Array<SavingsRoute>) =>
+  routes.reduce<SavingsRoute | undefined>(
     (highest, route) =>
       !highest || route.annualisedRate > highest.annualisedRate
         ? route
         : highest,
     undefined,
   );
-  const baseRoute = routes.find(
-    (route) => getRequirementLabels(route.requirements).length === 0,
-  );
 
-  return {
-    highestRoute,
-    baseRoute: baseRoute === highestRoute ? undefined : baseRoute,
-    labels: highestRoute ? getRequirementLabels(highestRoute.requirements) : [],
-  };
+function getRequirementSummary(requirements: SavingsRequirements) {
+  const { salary, spend, totalTransactionsMin } = requirements;
+  // A combined total already implies "any amount" of salary and card spend
+  const isImplied = (amount?: number) =>
+    totalTransactionsMin !== undefined && amount !== undefined && amount < 1;
+  const labels = getRequirementLabels({
+    ...requirements,
+    salary: isImplied(salary) ? undefined : salary,
+    spend: isImplied(spend) ? undefined : spend,
+  });
+
+  return labels.join(" · ") || "No bonus requirements";
 }
 
 export function SavingsAccountsTable() {
@@ -58,38 +60,34 @@ export function SavingsAccountsTable() {
   }
 
   // Shared by the skeleton and loaded rows so the layout does not shift
-  const rateCellClassName =
-    "flex min-h-[10.5rem] flex-col justify-center sm:min-h-[5.5rem]";
+  const accountCellClassName =
+    "flex min-h-[4.5rem] flex-col justify-center sm:min-h-[3.5rem]";
+  const accountColumnClassName = "pl-0 pr-2 sm:px-4";
+  const rateColumnClassName = "whitespace-nowrap px-1 text-right sm:px-4";
+  const balanceColumnClassName =
+    "whitespace-nowrap pl-2 pr-0 text-right sm:px-4";
 
   const tableColumns = (
     <colgroup>
-      <col className="w-[38%] sm:w-[23%]" />
-      <col className="w-[62%] sm:w-[26%]" />
-      <col className="hidden sm:table-column sm:w-[29%]" />
-      <col className="hidden sm:table-column sm:w-[22%]" />
+      <col />
+      <col className="w-24 sm:w-36" />
+      <col className="w-[5.5rem] sm:w-36" />
     </colgroup>
   );
   const tableHeader = (
     <TableHeader>
       <TableRow>
-        <TableHead>Account</TableHead>
-        <TableHead>
-          Highest Rate
-          <div className="font-normal text-muted-foreground sm:hidden">
-            / To Qualify & Min. Balance
-          </div>
-        </TableHead>
-        <TableHead className="hidden sm:table-cell">To Qualify</TableHead>
-        <TableHead className="hidden text-right sm:table-cell">
-          Min. Balance
-        </TableHead>
+        <TableHead className={accountColumnClassName}>Account</TableHead>
+        <TableHead className={rateColumnClassName}>Highest Rate</TableHead>
+        <TableHead className={balanceColumnClassName}>For Balance</TableHead>
       </TableRow>
     </TableHeader>
   );
   const tableNotes = (
     <small>
-      This table is not a ranking. Each rate is the average yearly rate at the
-      balance shown beside it, and those balances differ between accounts.
+      This table is not a ranking. Each rate is the average yearly rate for the
+      balance shown beside it. Those balances differ between accounts and are
+      not always the most that earns bonus interest.
       <br />
       Salary and card spend are monthly amounts. Banks set their own rules on
       which salary credits and cards count.
@@ -108,31 +106,17 @@ export function SavingsAccountsTable() {
         <TableBody>
           {Array.from({ length: 8 }).map((_, index) => (
             <TableRow key={index}>
-              <TableCell>
-                <Skeleton className="h-4 w-3/4" />
-              </TableCell>
-              <TableCell>
-                <div className={rateCellClassName}>
-                  <div className="space-y-2">
-                    <Skeleton className="h-4 w-1/2" />
-                    <Skeleton className="h-3 w-3/5" />
-                    <Skeleton className="h-3 w-4/5" />
-                  </div>
-                  <div className="mt-3 space-y-2 sm:hidden">
-                    <Skeleton className="h-3 w-3/5" />
-                    <Skeleton className="h-3 w-3/5" />
-                    <Skeleton className="h-3 w-4/5" />
-                  </div>
+              <TableCell className={accountColumnClassName}>
+                <div className={accountCellClassName}>
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="mt-2 h-3 w-4/5" />
                 </div>
               </TableCell>
-              <TableCell className="hidden sm:table-cell">
-                <div className="space-y-2">
-                  <Skeleton className="h-3 w-3/4" />
-                  <Skeleton className="h-3 w-full" />
-                </div>
+              <TableCell className={rateColumnClassName}>
+                <Skeleton className="ml-auto h-4 w-4/5" />
               </TableCell>
-              <TableCell className="hidden sm:table-cell">
-                <Skeleton className="ml-auto h-4 w-3/4" />
+              <TableCell className={balanceColumnClassName}>
+                <Skeleton className="ml-auto h-4 w-4/5" />
               </TableCell>
             </TableRow>
           ))}
@@ -161,74 +145,32 @@ export function SavingsAccountsTable() {
       </TableCaption>
       {tableHeader}
       <TableBody>
-        {accounts.map((account) => {
-          const { id, name, link, minimumBalance, fallBelowFee } = account;
-          const { highestRoute, baseRoute, labels } =
-            getAccountSummary(account);
-          const qualifyContent = labels.length ? (
-            <ul className="space-y-1">
-              {labels.map((label) => (
-                <li key={label}>{label}</li>
-              ))}
-            </ul>
-          ) : (
-            <div>{highestRoute ? "No bonus requirements" : "-"}</div>
-          );
-          const feeText = fallBelowFee
-            ? `${formatMoney(fallBelowFee)} fee if below`
-            : "No fall-below fee";
+        {accounts.map(({ id, name, link, routes }) => {
+          const route = getHighestRoute(routes);
 
           return (
             <TableRow key={id}>
-              <TableCell>
-                <Anchor href={link} isExternal>
-                  {name}
-                </Anchor>
-              </TableCell>
-
-              <TableCell>
-                <div className={rateCellClassName}>
-                  {highestRoute ? (
-                    <div>
-                      <span className="font-medium">
-                        {formatRate(highestRoute)}
-                      </span>{" "}
-                      <span className="whitespace-nowrap text-xs text-muted-foreground">
-                        on {formatMoney(highestRoute.referenceBalance)}
-                      </span>
-                    </div>
-                  ) : (
-                    <div>Rate not available</div>
-                  )}
-                  {baseRoute && (
-                    <div className="mt-1 text-xs text-muted-foreground">
-                      Base: {formatRate(baseRoute)} on{" "}
-                      {formatMoney(baseRoute.referenceBalance)}
-                    </div>
-                  )}
-
-                  <div className="mt-2 space-y-2 text-xs sm:hidden">
-                    {qualifyContent}
-                    <div>
-                      <span className="text-muted-foreground">
-                        Min. balance:{" "}
-                      </span>
-                      {formatMoney(minimumBalance)}
-                      <div className="text-muted-foreground">{feeText}</div>
-                    </div>
+              <TableCell className={accountColumnClassName}>
+                <div className={accountCellClassName}>
+                  <div>
+                    <Anchor href={link} isExternal>
+                      {name}
+                    </Anchor>
                   </div>
+                  {route && (
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      {getRequirementSummary(route.requirements)}
+                    </div>
+                  )}
                 </div>
               </TableCell>
-
-              <TableCell className="hidden text-xs sm:table-cell">
-                {qualifyContent}
+              <TableCell className={cn(rateColumnClassName, "font-medium")}>
+                {route
+                  ? `${route.annualisedRate.toLocaleString("en-SG")}% p.a.`
+                  : "-"}
               </TableCell>
-
-              <TableCell className="hidden text-right sm:table-cell">
-                <div className="font-medium">{formatMoney(minimumBalance)}</div>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  {feeText}
-                </div>
+              <TableCell className={balanceColumnClassName}>
+                {route ? formatMoney(route.referenceBalance) : "-"}
               </TableCell>
             </TableRow>
           );
