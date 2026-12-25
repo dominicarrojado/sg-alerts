@@ -37,7 +37,7 @@ const createAccount = (
   upcomingRoutes: [],
 });
 
-const renderTable = (
+const mockAccounts = (
   items: Array<SavingsAccount>,
   fetchStatus = FetchStatus.Success,
 ) => {
@@ -48,6 +48,10 @@ const renderTable = (
       { items, updatedAt: "25 Dec 2026, 10:12 AM" },
       jest.fn(),
     ]);
+};
+
+const renderTable = (...args: Parameters<typeof mockAccounts>) => {
+  mockAccounts(...args);
 
   return render(<SavingsAccountsTable />);
 };
@@ -167,6 +171,25 @@ describe("SavingsAccountsTable", () => {
       screen.getAllByRole("link").map(({ textContent }) => textContent),
     ).toEqual(["Lower", "Higher"]);
     expect(screen.getByText(/This table is not a ranking/)).toBeInTheDocument();
+  });
+
+  it("links to the account page when there is one, otherwise to the bank", () => {
+    mockAccounts([createAccount("uob-one", []), createAccount("Other", [])]);
+    render(
+      <SavingsAccountsTable
+        accountLinks={{ "uob-one": "/topics/savings-accounts/uob-one/" }}
+      />,
+    );
+
+    const internalLink = screen.getByRole("link", { name: "uob-one" });
+    expect(internalLink.getAttribute("href")).toMatch(
+      /^\/topics\/savings-accounts\/uob-one\/?$/,
+    );
+    expect(internalLink).not.toHaveAttribute("target");
+    expect(screen.getByRole("link", { name: "Other" })).toHaveAttribute(
+      "href",
+      "https://example.com/account",
+    );
   });
 
   it("shows a message when there are no accounts", () => {

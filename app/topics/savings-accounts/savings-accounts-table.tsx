@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { CheckCircle } from "lucide-react";
 import {
   Table,
@@ -16,18 +17,17 @@ import { Anchor } from "@/components/ui/anchor";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { useGetSavingsAccountsInfo } from "@/lib/api-hooks";
 import { formatMoney } from "@/lib/number";
-import { getRequirementLabels } from "@/lib/savings-accounts";
+import {
+  formatRate,
+  getHighestRoute,
+  getRequirementLabels,
+} from "@/lib/savings-accounts";
 import { FetchStatus } from "@/lib/enums";
-import { SavingsRequirements, SavingsRoute } from "@/lib/types";
+import { SavingsRequirements } from "@/lib/types";
 
-const getHighestRoute = (routes: Array<SavingsRoute>) =>
-  routes.reduce<SavingsRoute | undefined>(
-    (highest, route) =>
-      !highest || route.annualisedRate > highest.annualisedRate
-        ? route
-        : highest,
-    undefined,
-  );
+type Props = {
+  accountLinks?: Partial<Record<string, string>>;
+};
 
 function getRequirementSummary(requirements: SavingsRequirements) {
   const { salary, spend, totalTransactionsMin } = requirements;
@@ -43,7 +43,7 @@ function getRequirementSummary(requirements: SavingsRequirements) {
   return labels.join(" · ") || "No bonus requirements";
 }
 
-export function SavingsAccountsTable() {
+export function SavingsAccountsTable({ accountLinks }: Props) {
   const [fetchState, savingsAccountsInfo, getSavingsAccountsInfo] =
     useGetSavingsAccountsInfo();
   const { items: accounts, updatedAt } = savingsAccountsInfo;
@@ -146,15 +146,25 @@ export function SavingsAccountsTable() {
       <TableBody>
         {accounts.map(({ id, name, link, routes }) => {
           const route = getHighestRoute(routes);
+          const internalLink = accountLinks?.[id];
 
           return (
             <TableRow key={id}>
               <TableCell className={accountColumnClassName}>
                 <div className={accountCellClassName}>
                   <div>
-                    <Anchor href={link} isExternal>
-                      {name}
-                    </Anchor>
+                    {internalLink ? (
+                      <Link
+                        href={internalLink}
+                        className="font-medium underline underline-offset-4"
+                      >
+                        {name}
+                      </Link>
+                    ) : (
+                      <Anchor href={link} isExternal>
+                        {name}
+                      </Anchor>
+                    )}
                   </div>
                   {route && (
                     <div className="mt-1 text-xs text-muted-foreground">
@@ -167,7 +177,7 @@ export function SavingsAccountsTable() {
                 {route ? (
                   <>
                     <div className="font-medium">
-                      {route.annualisedRate.toLocaleString("en-SG")}% p.a.
+                      {formatRate(route.annualisedRate)}
                     </div>
                     <div className="mt-1 text-xs text-muted-foreground sm:hidden">
                       on {formatMoney(route.referenceBalance)}

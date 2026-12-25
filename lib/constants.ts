@@ -2,6 +2,7 @@ import {
   DepositRateBank,
   MilesCreditCardId,
   Routes,
+  SavingsAccountId,
   SubscriptionTopic,
   TelegramChannel,
 } from "./enums";
@@ -208,6 +209,11 @@ export const MILES_CREDIT_CARD_EXTERNAL_LINKS: Record<
     "https://www.hsbc.com.sg/credit-cards/products/visa-infinite/",
   [MilesCreditCardId.SCB_PRIORITY_VISA_INFINITE]:
     "https://www.sc.com/sg/credit-cards/priority-visa-infinite-card/",
+};
+
+export const SAVINGS_ACCOUNT_LINKS: Partial<Record<string, string>> = {
+  [SavingsAccountId.OCBC_360]: Routes.SavingsAccountsOcbc360,
+  [SavingsAccountId.UOB_ONE]: Routes.SavingsAccountsUobOne,
 };
 
 export const SINGAPORE_AIRLINES_DESTINATION_LINKS: Partial<
