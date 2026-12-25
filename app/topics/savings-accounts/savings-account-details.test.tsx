@@ -56,7 +56,8 @@ const createAccount = (
   minimumBalance: 1000,
   fallBelowFee: 5,
   feeDetails: "Waived for first 6 months",
-  verifiedAt: "2026-12-25T02:12:17.004Z",
+  // Same calendar day from Honolulu to Auckland
+  verifiedAt: "2026-12-25T10:30:00.000Z",
   routes: [baseRoute, spendRoute, salaryRoute],
   upcomingRoutes: [],
   ...overrides,
@@ -177,7 +178,13 @@ describe("SavingsAccountDetails", () => {
   it("shows end dates and upcoming changes when present", () => {
     renderDetails([
       createAccount({
-        routes: [{ ...spendRoute, effectiveTo: "2026-12-31" }],
+        routes: [
+          {
+            ...spendRoute,
+            effectiveFrom: "2026-01-01",
+            effectiveTo: "2026-12-31",
+          },
+        ],
         upcomingRoutes: [{ ...salaryRoute, effectiveFrom: "2027-01-01" }],
       }),
     ]);
@@ -185,6 +192,7 @@ describe("SavingsAccountDetails", () => {
     expect(getBlock("Card spend S$500")).toHaveTextContent(
       "Valid until 31 December 2026",
     );
+    expect(getBlock("Card spend S$500")).not.toHaveTextContent("Starts on");
     expect(
       screen.getByRole("heading", { name: "Upcoming changes" }),
     ).toBeInTheDocument();
