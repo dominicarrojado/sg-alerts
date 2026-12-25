@@ -211,9 +211,16 @@ export const MILES_CREDIT_CARD_EXTERNAL_LINKS: Record<
     "https://www.sc.com/sg/credit-cards/priority-visa-infinite-card/",
 };
 
-export const SAVINGS_ACCOUNT_LINKS: Partial<Record<string, string>> = {
+export const SAVINGS_ACCOUNT_LINKS: Record<SavingsAccountId, string> = {
+  [SavingsAccountId.BOC_SMARTSAVER]: Routes.SavingsAccountsBocSmartsaver,
+  [SavingsAccountId.CIMB_FASTSAVER]: Routes.SavingsAccountsCimbFastsaver,
+  [SavingsAccountId.DBS_MULTIPLIER]: Routes.SavingsAccountsDbsMultiplier,
+  [SavingsAccountId.MAYBANK_SAVEUP]: Routes.SavingsAccountsMaybankSaveup,
   [SavingsAccountId.OCBC_360]: Routes.SavingsAccountsOcbc360,
+  [SavingsAccountId.SC_BONUSSAVER]:
+    Routes.SavingsAccountsStandardCharteredBonussaver,
   [SavingsAccountId.UOB_ONE]: Routes.SavingsAccountsUobOne,
+  [SavingsAccountId.UOB_STASH]: Routes.SavingsAccountsUobStash,
 };
 
 export const SINGAPORE_AIRLINES_DESTINATION_LINKS: Partial<
