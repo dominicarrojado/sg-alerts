@@ -213,6 +213,7 @@ export enum Routes {
   MilesCreditCardsMaybankHorizon = "/topics/miles-credit-cards/maybank-horizon/",
   MilesCreditCardsHsbcVisaInfinite = "/topics/miles-credit-cards/hsbc-visa-infinite/",
   MilesCreditCardsStandardCharteredPriorityVisaInfinite = "/topics/miles-credit-cards/standard-chartered-priority-visa-infinite/",
+  SavingsAccounts = "/topics/savings-accounts/",
 }
 
 export enum FetchStatus {
@@ -250,6 +251,7 @@ export enum ApiEndpoint {
   EventsInfo = "/event-checker/events-info",
   AnnouncementsInfo = "/announcements-checker/announcements-info",
   TravelCreditCardsInfo = "/travel-credit-cards-checker/travel-credit-cards-info",
+  SavingsAccountsInfo = "/savings-accounts-checker/savings-accounts-info",
 }
 
 export enum SubscriptionTopic {
@@ -449,6 +451,7 @@ export enum TopicTitle {
   TravelokaTravelDeals = "🌏 Travel Deals (Traveloka)",
   KlookTravelDeals = "🌏 Travel Deals (Klook)",
   MilesCreditCards = "💳 Miles Credit Cards",
+  SavingsAccounts = "💰 Savings Accounts",
 }
 
 export enum TelegramChannel {
@@ -494,6 +497,7 @@ export enum TelegramChannel {
   BadmintonCourtSlotsHeartbeatBedok = "SGAlertsBadmintonCourtSlotsBedok",
   BadmintonCourtSlotsPasirRis = "SGAlertsBadmintonCourtSlotsPSR",
   MilesCreditCards = "SGAlertsMilesCreditCards",
+  SavingsAccounts = "SGAlertsSavingsAccounts",
 }
 
 export enum TelegramChannelLink {
@@ -559,4 +563,5 @@ export enum MilesCreditCardId {
 export enum FinancialDisclaimerType {
   DepositRates = "deposit-rates",
   MilesCreditCards = "miles-credit-cards",
+  SavingsAccounts = "savings-accounts",
 }
