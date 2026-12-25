@@ -52,6 +52,7 @@ const renderTable = (
   return render(<SavingsAccountsTable />);
 };
 
+// The balance is in the rate cell on mobile and in its own cell on desktop
 const getCells = (name: string) => {
   const row = screen.getByRole("link", { name }).closest("tr") as HTMLElement;
 
@@ -72,21 +73,19 @@ describe("SavingsAccountsTable", () => {
       ]),
     ]);
 
-    const [, rate, qualify, balance] = getCells("OCBC 360");
-    expect(rate).toHaveTextContent("2.75% p.a. on S$100,000");
-    expect(rate).toHaveTextContent("Base: 0.05% p.a. on S$50,000");
-    expect(rate).not.toHaveTextContent("1.55%");
-    expect(qualify).toHaveTextContent(
-      /^Salary S\$1,800Card spend S\$500Grow balance S\$500\/month$/,
+    const [account, rate, balance] = getCells("OCBC 360");
+    expect(account).toHaveTextContent(
+      /^OCBC 360Salary S\$1,800 · Card spend S\$500 · Grow balance S\$500\/month$/,
     );
-    expect(balance).toHaveTextContent("S$3,000S$5 fee if below");
+    expect(rate).toHaveTextContent(/^2\.75% p\.a\.on S\$100,000$/);
+    expect(balance).toHaveTextContent(/^S\$100,000$/);
     expect(screen.getByRole("link", { name: "OCBC 360" })).toHaveAttribute(
       "href",
       "https://example.com/account",
     );
   });
 
-  it("shows placeholder amounts as any amount, with the combined total", () => {
+  it("shows only the combined total when it implies any amount", () => {
     renderTable([
       createAccount("DBS Multiplier", [
         createRoute(2.2, 50000, {
@@ -97,8 +96,18 @@ describe("SavingsAccountsTable", () => {
       ]),
     ]);
 
-    expect(getCells("DBS Multiplier")[2]).toHaveTextContent(
-      /^Salary \(any amount\)Card spend \(any amount\)Salary \+ card spend S\$30,000$/,
+    expect(getCells("DBS Multiplier")[0]).toHaveTextContent(
+      /^DBS MultiplierSalary \+ card spend S\$30,000$/,
+    );
+  });
+
+  it("shows placeholder amounts as any amount without a combined total", () => {
+    renderTable([
+      createAccount("Any salary", [createRoute(1, 50000, { salary: 0.02 })]),
+    ]);
+
+    expect(getCells("Any salary")[0]).toHaveTextContent(
+      /^Any salarySalary \(any amount\)$/,
     );
   });
 
@@ -113,8 +122,8 @@ describe("SavingsAccountsTable", () => {
       ]),
     ]);
 
-    expect(getCells("BOC SmartSaver")[2]).toHaveTextContent(
-      /^Card spend S\$750 to below S\$2,500Keep a balance of S\$1,500$/,
+    expect(getCells("BOC SmartSaver")[0]).toHaveTextContent(
+      /^BOC SmartSaverCard spend S\$750 to below S\$2,500 · Keep a balance of S\$1,500$/,
     );
   });
 
@@ -126,10 +135,9 @@ describe("SavingsAccountsTable", () => {
       ]),
     ]);
 
-    const [, rate, qualify] = getCells("UOB Stash");
-    expect(rate).toHaveTextContent("1.925% p.a. on S$100,000");
-    expect(rate).toHaveTextContent("Base: 0.05% p.a.");
-    expect(qualify).toHaveTextContent(/^Maintain or grow balance$/);
+    const [account, rate] = getCells("UOB Stash");
+    expect(account).toHaveTextContent(/^UOB StashMaintain or grow balance$/);
+    expect(rate).toHaveTextContent(/^1\.925% p\.a\.on S\$100,000$/);
   });
 
   it("handles accounts with only a base route or no routes", () => {
@@ -138,11 +146,15 @@ describe("SavingsAccountsTable", () => {
       createAccount("No routes", []),
     ]);
 
-    const [, baseRate, baseQualify] = getCells("Base only");
-    expect(baseRate).toHaveTextContent("0.5% p.a. on S$25,000");
-    expect(baseRate).not.toHaveTextContent("Base:");
-    expect(baseQualify).toHaveTextContent(/^No bonus requirements$/);
-    expect(getCells("No routes")[1]).toHaveTextContent("Rate not available");
+    const [account, rate, balance] = getCells("Base only");
+    expect(account).toHaveTextContent(/^Base onlyNo bonus requirements$/);
+    expect(rate).toHaveTextContent(/^0\.5% p\.a\.on S\$25,000$/);
+    expect(balance).toHaveTextContent(/^S\$25,000$/);
+    expect(getCells("No routes").map((cell) => cell.textContent)).toEqual([
+      "No routes",
+      "-",
+      "-",
+    ]);
   });
 
   it("keeps the API order and says it is not a ranking", () => {

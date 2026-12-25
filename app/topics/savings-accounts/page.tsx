@@ -18,7 +18,7 @@ import { SavingsAccountsTable } from "./savings-accounts-table";
 
 const title = "Best High-Interest Savings Accounts in Singapore";
 const description =
-  "Compare interest rates, salary and card spend requirements, and fees for savings accounts in Singapore, including UOB One, OCBC 360 and DBS Multiplier.";
+  "Compare interest rates, balances, and salary and card spend requirements for savings accounts in Singapore, including UOB One, OCBC 360 and DBS Multiplier.";
 const url = Routes.SavingsAccounts;
 
 export const metadata: Metadata = {
@@ -46,9 +46,8 @@ export default function SavingsAccounts() {
       <div className="space-y-2">
         <Heading>{title}</Heading>
         <Subheading>
-          Compare rates, requirements and fees. The best account for you depends
-          on your balance, salary and spending, so this table does not rank
-          them.
+          Compare rates and requirements. The best account for you depends on
+          your balance, salary and spending, so this table does not rank them.
         </Subheading>
       </div>
       <SavingsAccountsTable />
