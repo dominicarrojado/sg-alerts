@@ -198,12 +198,13 @@ describe("SavingsAccountsTable", () => {
     mockAccounts(ids.map((id) => createAccount(id, [])));
     render(<SavingsAccountsTable accountLinks={SAVINGS_ACCOUNT_LINKS} />);
 
-    const hrefs = screen
-      .getAllByRole("link")
-      .map((link) => link.getAttribute("href"));
-    expect(new Set(hrefs).size).toBe(ids.length);
-    hrefs.forEach((href) => {
-      expect(href).toMatch(/^\/topics\/savings-accounts\/[a-z0-9-]+\/?$/);
+    ids.forEach((id) => {
+      // The slug is the account id, except for the shortened bank name
+      const slug = id.replace(/^sc-/, "standard-chartered-");
+
+      expect(
+        screen.getByRole("link", { name: id }).getAttribute("href"),
+      ).toMatch(new RegExp(`^/topics/savings-accounts/${slug}/?$`));
     });
   });
 
