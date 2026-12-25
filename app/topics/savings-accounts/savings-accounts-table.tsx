@@ -17,7 +17,6 @@ import { Alert, AlertTitle } from "@/components/ui/alert";
 import { useGetSavingsAccountsInfo } from "@/lib/api-hooks";
 import { formatMoney } from "@/lib/number";
 import { getRequirementLabels } from "@/lib/savings-accounts";
-import { cn } from "@/lib/utils";
 import { FetchStatus } from "@/lib/enums";
 import { SavingsRequirements, SavingsRoute } from "@/lib/types";
 
@@ -60,18 +59,17 @@ export function SavingsAccountsTable() {
   }
 
   // Shared by the skeleton and loaded rows so the layout does not shift
-  const accountCellClassName =
-    "flex min-h-[4.5rem] flex-col justify-center sm:min-h-[3.5rem]";
+  const accountCellClassName = "flex min-h-[3.5rem] flex-col justify-center";
   const accountColumnClassName = "pl-0 pr-2 sm:px-4";
-  const rateColumnClassName = "whitespace-nowrap px-1 text-right sm:px-4";
+  const rateColumnClassName = "whitespace-nowrap pl-2 pr-0 text-right sm:px-4";
   const balanceColumnClassName =
-    "whitespace-nowrap pl-2 pr-0 text-right sm:px-4";
+    "hidden whitespace-nowrap text-right sm:table-cell";
 
   const tableColumns = (
     <colgroup>
       <col />
       <col className="w-24 sm:w-36" />
-      <col className="w-[5.5rem] sm:w-36" />
+      <col className="hidden sm:table-column sm:w-36" />
     </colgroup>
   );
   const tableHeader = (
@@ -86,8 +84,8 @@ export function SavingsAccountsTable() {
   const tableNotes = (
     <small>
       This table is not a ranking. Each rate is the average yearly rate for the
-      balance shown beside it. Those balances differ between accounts and are
-      not always the most that earns bonus interest.
+      balance shown with it. Those balances differ between accounts and are not
+      always the most that earns bonus interest.
       <br />
       Salary and card spend are monthly amounts. Banks set their own rules on
       which salary credits and cards count.
@@ -114,6 +112,7 @@ export function SavingsAccountsTable() {
               </TableCell>
               <TableCell className={rateColumnClassName}>
                 <Skeleton className="ml-auto h-4 w-4/5" />
+                <Skeleton className="ml-auto mt-2 h-3 w-4/5 sm:hidden" />
               </TableCell>
               <TableCell className={balanceColumnClassName}>
                 <Skeleton className="ml-auto h-4 w-4/5" />
@@ -164,10 +163,19 @@ export function SavingsAccountsTable() {
                   )}
                 </div>
               </TableCell>
-              <TableCell className={cn(rateColumnClassName, "font-medium")}>
-                {route
-                  ? `${route.annualisedRate.toLocaleString("en-SG")}% p.a.`
-                  : "-"}
+              <TableCell className={rateColumnClassName}>
+                {route ? (
+                  <>
+                    <div className="font-medium">
+                      {route.annualisedRate.toLocaleString("en-SG")}% p.a.
+                    </div>
+                    <div className="mt-1 text-xs text-muted-foreground sm:hidden">
+                      on {formatMoney(route.referenceBalance)}
+                    </div>
+                  </>
+                ) : (
+                  "-"
+                )}
               </TableCell>
               <TableCell className={balanceColumnClassName}>
                 {route ? formatMoney(route.referenceBalance) : "-"}

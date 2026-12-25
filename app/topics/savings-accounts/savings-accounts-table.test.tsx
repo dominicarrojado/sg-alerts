@@ -52,6 +52,7 @@ const renderTable = (
   return render(<SavingsAccountsTable />);
 };
 
+// The balance is in the rate cell on mobile and in its own cell on desktop
 const getCells = (name: string) => {
   const row = screen.getByRole("link", { name }).closest("tr") as HTMLElement;
 
@@ -76,7 +77,7 @@ describe("SavingsAccountsTable", () => {
     expect(account).toHaveTextContent(
       /^OCBC 360Salary S\$1,800 · Card spend S\$500 · Grow balance S\$500\/month$/,
     );
-    expect(rate).toHaveTextContent(/^2\.75% p\.a\.$/);
+    expect(rate).toHaveTextContent(/^2\.75% p\.a\.on S\$100,000$/);
     expect(balance).toHaveTextContent(/^S\$100,000$/);
     expect(screen.getByRole("link", { name: "OCBC 360" })).toHaveAttribute(
       "href",
@@ -136,7 +137,7 @@ describe("SavingsAccountsTable", () => {
 
     const [account, rate] = getCells("UOB Stash");
     expect(account).toHaveTextContent(/^UOB StashMaintain or grow balance$/);
-    expect(rate).toHaveTextContent(/^1\.925% p\.a\.$/);
+    expect(rate).toHaveTextContent(/^1\.925% p\.a\.on S\$100,000$/);
   });
 
   it("handles accounts with only a base route or no routes", () => {
@@ -147,7 +148,7 @@ describe("SavingsAccountsTable", () => {
 
     const [account, rate, balance] = getCells("Base only");
     expect(account).toHaveTextContent(/^Base onlyNo bonus requirements$/);
-    expect(rate).toHaveTextContent(/^0\.5% p\.a\.$/);
+    expect(rate).toHaveTextContent(/^0\.5% p\.a\.on S\$25,000$/);
     expect(balance).toHaveTextContent(/^S\$25,000$/);
     expect(getCells("No routes").map((cell) => cell.textContent)).toEqual([
       "No routes",
