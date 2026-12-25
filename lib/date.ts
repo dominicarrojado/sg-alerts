@@ -11,6 +11,12 @@ export function formatDate(date: string): string {
   return formattedDate;
 }
 
+// Parses a date without a time (YYYY-MM-DD) as local time, because UTC would
+// show the previous day to visitors west of Singapore.
+export function formatDateOnly(date: string): string {
+  return formatDate(`${date}T00:00:00`);
+}
+
 export function formatDateTime(date: string): string {
   const dateObj = new Date(date);
   const formattedDate = new Intl.DateTimeFormat("en-GB", {

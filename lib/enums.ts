@@ -214,6 +214,8 @@ export enum Routes {
   MilesCreditCardsHsbcVisaInfinite = "/topics/miles-credit-cards/hsbc-visa-infinite/",
   MilesCreditCardsStandardCharteredPriorityVisaInfinite = "/topics/miles-credit-cards/standard-chartered-priority-visa-infinite/",
   SavingsAccounts = "/topics/savings-accounts/",
+  SavingsAccountsOcbc360 = "/topics/savings-accounts/ocbc-360/",
+  SavingsAccountsUobOne = "/topics/savings-accounts/uob-one/",
 }
 
 export enum FetchStatus {
@@ -558,6 +560,17 @@ export enum MilesCreditCardId {
   MAYBANK_HORIZON = "maybank-horizon",
   HSBC_VISA_INFINITE = "hsbc-visa-infinite",
   SCB_PRIORITY_VISA_INFINITE = "scb-priority-visa-infinite",
+}
+
+export enum SavingsAccountId {
+  BOC_SMARTSAVER = "boc-smartsaver",
+  CIMB_FASTSAVER = "cimb-fastsaver",
+  DBS_MULTIPLIER = "dbs-multiplier",
+  MAYBANK_SAVEUP = "maybank-saveup",
+  OCBC_360 = "ocbc-360",
+  SC_BONUSSAVER = "sc-bonussaver",
+  UOB_ONE = "uob-one",
+  UOB_STASH = "uob-stash",
 }
 
 export enum FinancialDisclaimerType {

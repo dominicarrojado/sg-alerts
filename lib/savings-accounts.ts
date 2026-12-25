@@ -1,5 +1,5 @@
 import { formatMoney } from "./number";
-import { SavingsRequirements } from "./types";
+import { SavingsRateTier, SavingsRequirements, SavingsRoute } from "./types";
 
 function getAmountLabel(name: string, min?: number, below?: number) {
   if (min === undefined && below === undefined) {
@@ -53,4 +53,49 @@ export function getRequirementLabels(
     getSavingsIncreaseLabel(monthlySavingsIncrease),
     minimumBalance ? `Keep a balance of ${formatMoney(minimumBalance)}` : null,
   ].filter((label): label is string => label !== null);
+}
+
+export function getHighestRoute(routes: Array<SavingsRoute>) {
+  return routes.reduce<SavingsRoute | undefined>(
+    (highest, route) =>
+      !highest || route.annualisedRate > highest.annualisedRate
+        ? route
+        : highest,
+    undefined,
+  );
+}
+
+export function formatRate(rate: number) {
+  return `${rate.toLocaleString("en-SG")}% p.a.`;
+}
+
+export function getMonthlyInterestLabel({
+  annualisedRate,
+  referenceBalance,
+}: SavingsRoute) {
+  const interest = (referenceBalance * annualisedRate) / 100 / 12;
+
+  return interest < 1
+    ? "less than S$1 a month"
+    : `about ${formatMoney(Math.round(interest))} a month`;
+}
+
+/** Labels each balance band, merging neighbouring bands with equal rates. */
+export function getRateBands(tiers: Array<SavingsRateTier>) {
+  const mergedTiers = tiers.filter(
+    ({ rate }, index) => rate !== tiers[index + 1]?.rate,
+  );
+
+  return mergedTiers.map(({ upTo, rate }, index) => {
+    const from = mergedTiers[index - 1]?.upTo ?? 0;
+    let label = `Next ${formatMoney((upTo ?? 0) - from)}`;
+
+    if (upTo === null) {
+      label = from === 0 ? "Entire balance" : `Above ${formatMoney(from)}`;
+    } else if (from === 0) {
+      label = `First ${formatMoney(upTo)}`;
+    }
+
+    return { label, rate };
+  });
 }

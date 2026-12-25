@@ -13,6 +13,7 @@ import {
   TelegramChannel,
   TopicTitle,
 } from "@/lib/enums";
+import { SAVINGS_ACCOUNT_LINKS } from "@/lib/constants";
 import { META_OPEN_GRAPH, META_TWITTER } from "@/app/shared-metadata";
 import { SavingsAccountsTable } from "./savings-accounts-table";
 
@@ -50,7 +51,7 @@ export default function SavingsAccounts() {
           your balance, salary and spending, so this table does not rank them.
         </Subheading>
       </div>
-      <SavingsAccountsTable />
+      <SavingsAccountsTable accountLinks={SAVINGS_ACCOUNT_LINKS} />
       <FinancialDisclaimer type={FinancialDisclaimerType.SavingsAccounts} />
       <Paragraph>
         High-yield savings accounts pay a low base rate, then add bonus interest
