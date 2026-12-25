@@ -2,14 +2,6 @@
 
 import { ReactNode, useEffect } from "react";
 import { CheckCircle } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Anchor } from "@/components/ui/anchor";
 import { Alert, AlertTitle } from "@/components/ui/alert";
@@ -21,7 +13,6 @@ import {
   formatRate,
   getHighestRoute,
   getMonthlyInterestLabel,
-  getRateBands,
   getRequirementLabels,
 } from "@/lib/savings-accounts";
 import {
@@ -30,14 +21,11 @@ import {
   SavingsAccountId,
 } from "@/lib/enums";
 import { SavingsAccount, SavingsRoute } from "@/lib/types";
+import { SavingsAccountRoute } from "./savings-account-route";
 
 type Props = {
   accountId: SavingsAccountId;
 };
-
-// The API sends dates without a time. Parse them as local time, because UTC
-// would show the previous day to visitors west of Singapore.
-const formatRouteDate = (date: string) => formatDate(`${date}T00:00:00`);
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -81,88 +69,6 @@ function HighestRate({ route }: { route?: SavingsRoute }) {
   );
 }
 
-function RouteBlock({
-  route,
-  isUpcoming,
-}: {
-  route: SavingsRoute;
-  isUpcoming?: boolean;
-}) {
-  const {
-    requirements,
-    tiers,
-    referenceBalance,
-    annualisedRate,
-    effectiveFrom,
-    effectiveTo,
-  } = route;
-  const { eligibleCards, details } = requirements;
-  const labels = getRequirementLabels(requirements);
-
-  return (
-    <div className="space-y-3 rounded-md border p-4 text-sm">
-      <div>
-        <h3 className="font-medium">
-          {labels.join(" · ") || "Base rate (no bonus requirements)"}
-        </h3>
-        <div className="mt-1">
-          <span className="text-lg font-semibold">
-            {formatRate(annualisedRate)}
-          </span>{" "}
-          <span className="text-muted-foreground">
-            on {formatMoney(referenceBalance)}
-          </span>
-        </div>
-        {isUpcoming && effectiveFrom && (
-          <div className="mt-1 text-xs text-muted-foreground">
-            Starts on {formatRouteDate(effectiveFrom)}
-          </div>
-        )}
-        {effectiveTo && (
-          <div className="mt-1 text-xs text-muted-foreground">
-            Valid until {formatRouteDate(effectiveTo)}
-          </div>
-        )}
-      </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="h-8 px-0">Part of balance</TableHead>
-            <TableHead className="h-8 px-0 text-right">Rate</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {getRateBands(tiers).map(({ label, rate }, index) => (
-            // Labels can repeat, because bands can have the same width
-            <TableRow key={index}>
-              <TableCell className="px-0 py-2">{label}</TableCell>
-              <TableCell className="px-0 py-2 text-right">
-                {formatRate(rate)}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      {eligibleCards && (
-        <p className="break-words text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">Eligible cards: </span>
-          {eligibleCards}
-        </p>
-      )}
-      {details && (
-        <details>
-          <summary className="cursor-pointer text-xs font-medium">
-            Full conditions from the bank
-          </summary>
-          <p className="mt-2 whitespace-pre-line break-words text-xs text-muted-foreground">
-            {details}
-          </p>
-        </details>
-      )}
-    </div>
-  );
-}
-
 function AccountContent({ account }: { account: SavingsAccount }) {
   const {
     name,
@@ -186,14 +92,14 @@ function AccountContent({ account }: { account: SavingsAccount }) {
             Salary and card spend are monthly amounts.
           </p>
           {routes.map((route) => (
-            <RouteBlock key={route.id} route={route} />
+            <SavingsAccountRoute key={route.id} route={route} />
           ))}
         </Section>
       )}
       {upcomingRoutes.length > 0 && (
         <Section title="Upcoming changes">
           {upcomingRoutes.map((route) => (
-            <RouteBlock
+            <SavingsAccountRoute
               key={`${route.id}-${route.effectiveFrom}`}
               route={route}
               isUpcoming
