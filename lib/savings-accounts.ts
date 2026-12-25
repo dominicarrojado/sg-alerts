@@ -75,7 +75,7 @@ export function getMonthlyInterestLabel({
 }: SavingsRoute) {
   const interest = (referenceBalance * annualisedRate) / 100 / 12;
 
-  return interest > 0 && interest < 1
+  return interest < 1
     ? "less than S$1 a month"
     : `about ${formatMoney(Math.round(interest))} a month`;
 }
