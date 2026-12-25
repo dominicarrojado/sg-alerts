@@ -214,8 +214,14 @@ export enum Routes {
   MilesCreditCardsHsbcVisaInfinite = "/topics/miles-credit-cards/hsbc-visa-infinite/",
   MilesCreditCardsStandardCharteredPriorityVisaInfinite = "/topics/miles-credit-cards/standard-chartered-priority-visa-infinite/",
   SavingsAccounts = "/topics/savings-accounts/",
+  SavingsAccountsBocSmartsaver = "/topics/savings-accounts/boc-smartsaver/",
+  SavingsAccountsCimbFastsaver = "/topics/savings-accounts/cimb-fastsaver/",
+  SavingsAccountsDbsMultiplier = "/topics/savings-accounts/dbs-multiplier/",
+  SavingsAccountsMaybankSaveup = "/topics/savings-accounts/maybank-saveup/",
   SavingsAccountsOcbc360 = "/topics/savings-accounts/ocbc-360/",
+  SavingsAccountsStandardCharteredBonussaver = "/topics/savings-accounts/standard-chartered-bonussaver/",
   SavingsAccountsUobOne = "/topics/savings-accounts/uob-one/",
+  SavingsAccountsUobStash = "/topics/savings-accounts/uob-stash/",
 }
 
 export enum FetchStatus {

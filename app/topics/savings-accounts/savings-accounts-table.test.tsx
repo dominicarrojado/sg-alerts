@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { useGetSavingsAccountsInfo } from "@/lib/api-hooks";
-import { FetchStatus } from "@/lib/enums";
+import { SAVINGS_ACCOUNT_LINKS } from "@/lib/constants";
+import { FetchStatus, SavingsAccountId } from "@/lib/enums";
 import { SavingsAccount, SavingsRequirements } from "@/lib/types";
 import { SavingsAccountsTable } from "./savings-accounts-table";
 
@@ -190,6 +191,21 @@ describe("SavingsAccountsTable", () => {
       "href",
       "https://example.com/account",
     );
+  });
+
+  it("links every known account to its own page", () => {
+    const ids = Object.values(SavingsAccountId);
+    mockAccounts(ids.map((id) => createAccount(id, [])));
+    render(<SavingsAccountsTable accountLinks={SAVINGS_ACCOUNT_LINKS} />);
+
+    ids.forEach((id) => {
+      // The slug is the account id, except for the shortened bank name
+      const slug = id.replace(/^sc-/, "standard-chartered-");
+
+      expect(
+        screen.getByRole("link", { name: id }).getAttribute("href"),
+      ).toMatch(new RegExp(`^/topics/savings-accounts/${slug}/?$`));
+    });
   });
 
   it("shows a message when there are no accounts", () => {
