@@ -10,7 +10,7 @@ import { MONEY_TELEGRAM_CHANNELS } from "@/lib/content";
 
 const title = "Money in Singapore";
 const description =
-  "Subscribe to get notified on topics related to money in Singapore such as fixed deposit rates and TOTO snowballs.";
+  "Subscribe to get notified on topics related to money in Singapore such as fixed deposit rates, savings accounts and TOTO snowballs.";
 const url = Routes.MoneyCategory;
 
 export const metadata: Metadata = {
