@@ -57,7 +57,6 @@ const renderTable = (...args: Parameters<typeof mockAccounts>) => {
   return render(<SavingsAccountsTable />);
 };
 
-// The balance is in the rate cell on mobile and in its own cell on desktop
 const getCells = (name: string) => {
   const row = screen.getByRole("link", { name }).closest("tr") as HTMLElement;
 
@@ -65,7 +64,7 @@ const getCells = (name: string) => {
 };
 
 describe("SavingsAccountsTable", () => {
-  it("shows the highest route with its balance and requirements", () => {
+  it("shows the rate, balance, interest and requirements of the highest route", () => {
     renderTable([
       createAccount("OCBC 360", [
         createRoute(0.05, 50000),
@@ -74,16 +73,17 @@ describe("SavingsAccountsTable", () => {
           monthlySavingsIncrease: 500,
           spend: 500,
         }),
-        createRoute(1.55, 75000, { salary: 1800 }),
+        // Earns more a month, but at a lower rate
+        createRoute(2, 200000, { salary: 1800 }),
       ]),
     ]);
 
-    const [account, rate, balance] = getCells("OCBC 360");
+    const [account, rate, interest] = getCells("OCBC 360");
     expect(account).toHaveTextContent(
       /^OCBC 360Salary S\$1,800 · Card spend S\$500 · Grow balance S\$500\/month$/,
     );
     expect(rate).toHaveTextContent(/^2\.75% p\.a\.on S\$100,000$/);
-    expect(balance).toHaveTextContent(/^S\$100,000$/);
+    expect(interest).toHaveTextContent(/^~S\$229$/);
     expect(screen.getByRole("link", { name: "OCBC 360" })).toHaveAttribute(
       "href",
       "https://example.com/account",
@@ -151,10 +151,10 @@ describe("SavingsAccountsTable", () => {
       createAccount("No routes", []),
     ]);
 
-    const [account, rate, balance] = getCells("Base only");
+    const [account, rate, interest] = getCells("Base only");
     expect(account).toHaveTextContent(/^Base onlyNo bonus requirements$/);
     expect(rate).toHaveTextContent(/^0\.5% p\.a\.on S\$25,000$/);
-    expect(balance).toHaveTextContent(/^S\$25,000$/);
+    expect(interest).toHaveTextContent(/^~S\$10$/);
     expect(getCells("No routes").map((cell) => cell.textContent)).toEqual([
       "No routes",
       "-",
@@ -162,11 +162,24 @@ describe("SavingsAccountsTable", () => {
     ]);
   });
 
-  it("keeps the API order and says it is not a ranking", () => {
+  it("shows interest below S$1 without rounding it", () => {
     renderTable([
-      createAccount("Lower", [createRoute(1, 1000)]),
-      createAccount("Higher", [createRoute(3, 1000)]),
+      createAccount("Below", [createRoute(0.05, 23000)]),
+      createAccount("Exact", [createRoute(0.05, 24000)]),
     ]);
+
+    expect(getCells("Below")[2]).toHaveTextContent(/^<S\$1$/);
+    expect(getCells("Exact")[2]).toHaveTextContent(/^~S\$1$/);
+  });
+
+  it("keeps the API order when a later account earns more", () => {
+    renderTable([
+      createAccount("Lower", [createRoute(1, 12000)]),
+      createAccount("Higher", [createRoute(3, 12000)]),
+    ]);
+
+    expect(getCells("Lower")[2]).toHaveTextContent(/^~S\$10$/);
+    expect(getCells("Higher")[2]).toHaveTextContent(/^~S\$30$/);
 
     expect(
       screen.getAllByRole("link").map(({ textContent }) => textContent),

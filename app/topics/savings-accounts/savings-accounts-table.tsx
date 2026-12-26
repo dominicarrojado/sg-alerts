@@ -21,6 +21,7 @@ import {
   formatRate,
   getHighestRoute,
   getRequirementLabels,
+  getShortMonthlyInterestLabel,
 } from "@/lib/savings-accounts";
 import { FetchStatus } from "@/lib/enums";
 import { SavingsRequirements } from "@/lib/types";
@@ -59,17 +60,17 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
   }
 
   // Shared by the skeleton and loaded rows so the layout does not shift
-  const accountCellClassName = "flex min-h-[3.5rem] flex-col justify-center";
+  const accountCellClassName =
+    "flex min-h-[4.5rem] flex-col justify-center sm:min-h-[3.5rem]";
   const accountColumnClassName = "pl-0 pr-2 sm:px-4";
-  const rateColumnClassName = "whitespace-nowrap pl-2 pr-0 text-right sm:px-4";
-  const balanceColumnClassName =
-    "hidden whitespace-nowrap text-right sm:table-cell";
+  const rateColumnClassName = "whitespace-nowrap px-2 text-right sm:px-4";
+  const interestColumnClassName = "pl-2 pr-0 text-right sm:px-4";
 
   const tableColumns = (
     <colgroup>
       <col />
-      <col className="w-24 sm:w-36" />
-      <col className="hidden sm:table-column sm:w-36" />
+      <col className="w-[6.5rem] sm:w-36" />
+      <col className="w-[4.5rem] sm:w-40" />
     </colgroup>
   );
   const tableHeader = (
@@ -77,15 +78,20 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
       <TableRow>
         <TableHead className={accountColumnClassName}>Account</TableHead>
         <TableHead className={rateColumnClassName}>Highest Rate</TableHead>
-        <TableHead className={balanceColumnClassName}>For Balance</TableHead>
+        <TableHead className={interestColumnClassName}>
+          Interest / Month
+        </TableHead>
       </TableRow>
     </TableHeader>
   );
   const tableNotes = (
     <small>
       This table is not a ranking. Each rate is the average yearly rate for the
-      balance shown with it. Those balances differ between accounts and are not
-      always the most that earns bonus interest.
+      balance below it, and those balances differ between accounts.
+      <br />
+      Interest per month is an estimate for the balance shown. It assumes that
+      you meet the requirements every month, and is not the most an account can
+      pay.
       <br />
       Salary and card spend are monthly amounts. Banks set their own rules on
       which salary credits and cards count.
@@ -112,9 +118,9 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
               </TableCell>
               <TableCell className={rateColumnClassName}>
                 <Skeleton className="ml-auto h-4 w-4/5" />
-                <Skeleton className="ml-auto mt-2 h-3 w-4/5 sm:hidden" />
+                <Skeleton className="ml-auto mt-2 h-3 w-4/5" />
               </TableCell>
-              <TableCell className={balanceColumnClassName}>
+              <TableCell className={interestColumnClassName}>
                 <Skeleton className="ml-auto h-4 w-4/5" />
               </TableCell>
             </TableRow>
@@ -179,7 +185,7 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
                     <div className="font-medium">
                       {formatRate(route.annualisedRate)}
                     </div>
-                    <div className="mt-1 text-xs text-muted-foreground sm:hidden">
+                    <div className="mt-1 text-xs text-muted-foreground">
                       on {formatMoney(route.referenceBalance)}
                     </div>
                   </>
@@ -187,8 +193,8 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
                   "-"
                 )}
               </TableCell>
-              <TableCell className={balanceColumnClassName}>
-                {route ? formatMoney(route.referenceBalance) : "-"}
+              <TableCell className={interestColumnClassName}>
+                {route ? getShortMonthlyInterestLabel(route) : "-"}
               </TableCell>
             </TableRow>
           );
