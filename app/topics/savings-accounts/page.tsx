@@ -47,8 +47,8 @@ export default function SavingsAccounts() {
       <div className="space-y-2">
         <Heading>{title}</Heading>
         <Subheading>
-          Compare rates and requirements. The best account for you depends on
-          your balance, salary and spending, so this table does not rank them.
+          Compare what each account could pay on your own balance, salary and
+          card spend. The results are estimates, sorted by estimated rate.
         </Subheading>
       </div>
       <SavingsAccountsTable accountLinks={SAVINGS_ACCOUNT_LINKS} />
@@ -61,10 +61,11 @@ export default function SavingsAccounts() {
       </Paragraph>
       <Paragraph>
         The highest rate is only useful if you can meet its requirements every
-        month. Check the balance next to each rate too, because the same account
-        can pay a different average rate on a smaller or larger balance. The
-        rates here cover salary, card spend and savings growth bonuses only, not
-        bonuses for insurance, investments or bill payments.
+        month. Your balance matters too: most accounts pay different rates on
+        different parts of it, so the same account can pay a different average
+        rate on a smaller or larger balance. The rates here cover salary, card
+        spend and savings growth bonuses only, not bonuses for insurance,
+        investments or bill payments.
       </Paragraph>
       <AdUnit />
       <Paragraph>

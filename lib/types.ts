@@ -554,6 +554,13 @@ export type SavingsAccount = {
   upcomingRoutes: Array<SavingsRoute>;
 };
 
+export type SavingsProfile = {
+  balance: number;
+  salary: number;
+  spend: number;
+  monthlySavingsIncrease: number;
+};
+
 export type SavingsAccountsInfo = {
   items: Array<SavingsAccount>;
   updatedAt: string;

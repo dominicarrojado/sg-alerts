@@ -51,7 +51,10 @@ function HighestRate({ route }: { route?: SavingsRoute }) {
           </div>
           <div className="mt-1 text-sm">
             on {formatMoney(route.referenceBalance)},{" "}
-            {getMonthlyInterestLabel(route)}
+            {getMonthlyInterestLabel(
+              route.referenceBalance,
+              route.annualisedRate,
+            )}
           </div>
           <div className="mt-4 text-sm font-medium">What it takes</div>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
