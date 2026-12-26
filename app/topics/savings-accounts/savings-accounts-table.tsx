@@ -139,7 +139,7 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
   const tableColumns = (
     <colgroup>
       <col />
-      <col className="w-32 sm:w-36" />
+      <col className="w-[8.5rem] sm:w-36" />
       <col className="hidden sm:table-column sm:w-48" />
     </colgroup>
   );
@@ -314,7 +314,9 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4">
           {PROFILE_FIELDS.map(({ name, label }) => (
             <div key={name} className="flex flex-col justify-end gap-2">
-              <Label htmlFor={`savings-${name}`}>{label}</Label>
+              <Label htmlFor={`savings-${name}`} className="leading-tight">
+                {label}
+              </Label>
               <Input
                 id={`savings-${name}`}
                 type="number"
