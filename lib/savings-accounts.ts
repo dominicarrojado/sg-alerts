@@ -69,15 +69,26 @@ export function formatRate(rate: number) {
   return `${rate.toLocaleString("en-SG")}% p.a.`;
 }
 
-export function getMonthlyInterestLabel({
+/** Estimated interest per month on the reference balance, or null below S$1. */
+function getMonthlyInterest({
   annualisedRate,
   referenceBalance,
 }: SavingsRoute) {
   const interest = (referenceBalance * annualisedRate) / 100 / 12;
 
-  return interest < 1
-    ? "less than S$1 a month"
-    : `about ${formatMoney(Math.round(interest))} a month`;
+  return interest < 1 ? null : formatMoney(Math.round(interest));
+}
+
+export function getMonthlyInterestLabel(route: SavingsRoute) {
+  const interest = getMonthlyInterest(route);
+
+  return interest ? `about ${interest} a month` : "less than S$1 a month";
+}
+
+export function getShortMonthlyInterestLabel(route: SavingsRoute) {
+  const interest = getMonthlyInterest(route);
+
+  return interest ? `~${interest}` : "<S$1";
 }
 
 /** Labels each balance band, merging neighbouring bands with equal rates. */
