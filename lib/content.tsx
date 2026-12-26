@@ -75,7 +75,7 @@ export const CATEGORY_ITEMS = [
   {
     emoji: "💰",
     title: "Money",
-    description: "Fixed Deposits, TOTO",
+    description: "Fixed Deposits, Savings Accounts, TOTO",
     href: Routes.MoneyCategory,
   },
   {
@@ -211,6 +211,10 @@ export const TOPICS_MENU_ITEMS = [
   {
     title: "Fixed Deposit Rates",
     href: Routes.FixedDepositRates,
+  },
+  {
+    title: "Savings Accounts",
+    href: Routes.SavingsAccounts,
   },
   {
     title: "TOTO Snowballs",
@@ -680,6 +684,18 @@ export const MONEY_TELEGRAM_CHANNELS: TelegramPublicChannels = [
       </>
     ),
     topicRoute: Routes.FixedDepositRates,
+  },
+  {
+    id: TelegramChannel.SavingsAccounts,
+    title: TopicTitle.SavingsAccounts,
+    description: (
+      <>
+        Receive notifications when the interest rates or requirements of{" "}
+        <strong className="font-medium">savings accounts</strong> change across
+        major banks in Singapore.
+      </>
+    ),
+    topicRoute: Routes.SavingsAccounts,
   },
   {
     id: TelegramChannel.TotoSnowballs,
