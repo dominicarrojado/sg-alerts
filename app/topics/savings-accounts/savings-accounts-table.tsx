@@ -22,11 +22,10 @@ import {
   getHighestRoute,
   getRequirementLabels,
   getShortMonthlyInterestLabel,
-  SavingsAccountsSort,
   sortSavingsAccounts,
 } from "@/lib/savings-accounts";
 import { FetchStatus } from "@/lib/enums";
-import { SavingsRequirements } from "@/lib/types";
+import { SavingsAccountsSort, SavingsRequirements } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Props = {

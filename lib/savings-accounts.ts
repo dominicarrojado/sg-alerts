@@ -1,15 +1,11 @@
 import { formatMoney } from "./number";
 import {
   SavingsAccount,
+  SavingsAccountsSort,
   SavingsRateTier,
   SavingsRequirements,
   SavingsRoute,
 } from "./types";
-
-export type SavingsAccountsSort = {
-  key: "rate" | "interest";
-  direction: "ascending" | "descending";
-};
 
 function getAmountLabel(name: string, min?: number, below?: number) {
   if (min === undefined && below === undefined) {

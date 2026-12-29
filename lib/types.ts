@@ -558,3 +558,8 @@ export type SavingsAccountsInfo = {
   items: Array<SavingsAccount>;
   updatedAt: string;
 };
+
+export type SavingsAccountsSort = {
+  key: "rate" | "interest";
+  direction: "ascending" | "descending";
+};
