@@ -1,4 +1,5 @@
 import {
+  ChartRange,
   DepositRateBank,
   MilesCreditCardId,
   Routes,
@@ -6,7 +7,6 @@ import {
   SubscriptionTopic,
   TelegramChannel,
 } from "./enums";
-import type { ChartRange } from "./types";
 
 export const OWNER_NAME = "Dominic Arrojado";
 export const OWNER_WEBSITE = "https://dominicarrojado.com";
@@ -119,9 +119,9 @@ export const DEPOSIT_RATES_BANK_PRIMARY_COLORS: Record<
 };
 
 export const CHART_RANGE_LABELS: Record<ChartRange, string> = {
-  "6m": "Last 6 Months",
-  "1y": "Last Year",
-  "2y": "Last 2 Years",
+  [ChartRange.SixMonths]: "Last 6 Months",
+  [ChartRange.OneYear]: "Last Year",
+  [ChartRange.TwoYears]: "Last 2 Years",
 };
 
 export const DEPOSIT_RATES_BANK_LINKS: Partial<Record<string, string>> = {

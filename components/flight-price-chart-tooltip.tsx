@@ -1,9 +1,9 @@
 "use client";
 
 import { formatChartTickDate } from "@/lib/date";
-import { Currency } from "@/lib/enums";
+import { ChartRange, Currency } from "@/lib/enums";
 import { formatMoney, formatMoneyPeso } from "@/lib/number";
-import type { ChartRange, ChartTooltipPayloadItem } from "@/lib/types";
+import type { ChartTooltipPayloadItem } from "@/lib/types";
 
 type Props = {
   active?: boolean;

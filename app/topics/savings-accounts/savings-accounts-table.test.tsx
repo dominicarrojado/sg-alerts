@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useGetSavingsAccountsInfo } from "@/lib/api-hooks";
 import { SAVINGS_ACCOUNT_LINKS } from "@/lib/constants";
 import { FetchStatus, SavingsAccountId } from "@/lib/enums";
@@ -62,6 +62,14 @@ const getCells = (name: string) => {
 
   return within(row).getAllByRole("cell");
 };
+
+const getAccountNames = () =>
+  screen.getAllByRole("link").map(({ textContent }) => textContent);
+
+const clickHeader = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+
+const getHeader = (name: string) => screen.getByRole("columnheader", { name });
 
 describe("SavingsAccountsTable", () => {
   it("shows the rate, balance, interest and requirements of the highest route", () => {
@@ -185,6 +193,83 @@ describe("SavingsAccountsTable", () => {
       screen.getAllByRole("link").map(({ textContent }) => textContent),
     ).toEqual(["Lower", "Higher"]);
     expect(screen.getByText(/This table is not a ranking/)).toBeInTheDocument();
+  });
+
+  it("sorts by rate or interest, starting high to low", () => {
+    renderTable([
+      createAccount("Small balance", [createRoute(2, 25000)]),
+      createAccount("Low rate", [createRoute(1, 100000)]),
+      createAccount("Large balance", [createRoute(1.9, 150000)]),
+    ]);
+    expect(getHeader("Highest Rate")).not.toHaveAttribute("aria-sort");
+
+    clickHeader("Highest Rate");
+    expect(getAccountNames()).toEqual([
+      "Small balance",
+      "Large balance",
+      "Low rate",
+    ]);
+    expect(getHeader("Highest Rate")).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
+
+    clickHeader("Highest Rate");
+    expect(getAccountNames()).toEqual([
+      "Low rate",
+      "Large balance",
+      "Small balance",
+    ]);
+    expect(getHeader("Highest Rate")).toHaveAttribute("aria-sort", "ascending");
+
+    clickHeader("Interest / Month");
+    expect(getAccountNames()).toEqual([
+      "Large balance",
+      "Low rate",
+      "Small balance",
+    ]);
+    expect(getHeader("Interest / Month")).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
+    expect(getHeader("Highest Rate")).not.toHaveAttribute("aria-sort");
+  });
+
+  it("keeps accounts without routes last in both directions", () => {
+    renderTable([
+      createAccount("No routes", []),
+      createAccount("Lower", [createRoute(1, 12000)]),
+      createAccount("Higher", [createRoute(3, 12000)]),
+    ]);
+
+    clickHeader("Highest Rate");
+    expect(getAccountNames()).toEqual(["Higher", "Lower", "No routes"]);
+    clickHeader("Highest Rate");
+    expect(getAccountNames()).toEqual(["Lower", "Higher", "No routes"]);
+  });
+
+  it("sorts by exact interest when the rounded labels match", () => {
+    renderTable([
+      createAccount("Slightly less", [createRoute(1, 12000)]),
+      createAccount("Slightly more", [createRoute(1, 12120)]),
+    ]);
+    expect(getCells("Slightly less")[2]).toHaveTextContent(/^~S\$10$/);
+    expect(getCells("Slightly more")[2]).toHaveTextContent(/^~S\$10$/);
+
+    clickHeader("Interest / Month");
+    expect(getAccountNames()).toEqual(["Slightly more", "Slightly less"]);
+  });
+
+  it("keeps the API order for equal values in both directions", () => {
+    renderTable([
+      createAccount("First", [createRoute(2, 12000)]),
+      createAccount("Second", [createRoute(2, 12000)]),
+    ]);
+
+    clickHeader("Highest Rate");
+    expect(getAccountNames()).toEqual(["First", "Second"]);
+    clickHeader("Highest Rate");
+    expect(getAccountNames()).toEqual(["First", "Second"]);
   });
 
   it("links to the account page when there is one, otherwise to the bank", () => {

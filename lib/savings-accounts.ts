@@ -1,5 +1,12 @@
+import { SavingsAccountsSortKey, SortDirection } from "./enums";
 import { formatMoney } from "./number";
-import { SavingsRateTier, SavingsRequirements, SavingsRoute } from "./types";
+import {
+  SavingsAccount,
+  SavingsAccountsSort,
+  SavingsRateTier,
+  SavingsRequirements,
+  SavingsRoute,
+} from "./types";
 
 function getAmountLabel(name: string, min?: number, below?: number) {
   if (min === undefined && below === undefined) {
@@ -69,26 +76,62 @@ export function formatRate(rate: number) {
   return `${rate.toLocaleString("en-SG")}% p.a.`;
 }
 
-/** Estimated interest per month on the reference balance, or null below S$1. */
+/** Estimated interest per month on the reference balance. */
 function getMonthlyInterest({
   annualisedRate,
   referenceBalance,
 }: SavingsRoute) {
-  const interest = (referenceBalance * annualisedRate) / 100 / 12;
+  return (referenceBalance * annualisedRate) / 100 / 12;
+}
+
+/** Rounded monthly interest, or null below S$1. */
+function formatMonthlyInterest(route: SavingsRoute) {
+  const interest = getMonthlyInterest(route);
 
   return interest < 1 ? null : formatMoney(Math.round(interest));
 }
 
 export function getMonthlyInterestLabel(route: SavingsRoute) {
-  const interest = getMonthlyInterest(route);
+  const interest = formatMonthlyInterest(route);
 
   return interest ? `about ${interest} a month` : "less than S$1 a month";
 }
 
 export function getShortMonthlyInterestLabel(route: SavingsRoute) {
-  const interest = getMonthlyInterest(route);
+  const interest = formatMonthlyInterest(route);
 
   return interest ? `~${interest}` : "<S$1";
+}
+
+/** Sorts by each account's highest route. Accounts without routes stay last. */
+export function sortSavingsAccounts(
+  accounts: Array<SavingsAccount>,
+  { key, direction }: SavingsAccountsSort,
+) {
+  const getValue = ({ routes }: SavingsAccount) => {
+    const route = getHighestRoute(routes);
+
+    if (!route) {
+      return null;
+    }
+
+    return key === SavingsAccountsSortKey.Rate
+      ? route.annualisedRate
+      : getMonthlyInterest(route);
+  };
+
+  return [...accounts].sort((a, b) => {
+    const valueA = getValue(a);
+    const valueB = getValue(b);
+
+    if (valueA === null || valueB === null) {
+      return Number(valueA === null) - Number(valueB === null);
+    }
+
+    return direction === SortDirection.Ascending
+      ? valueA - valueB
+      : valueB - valueA;
+  });
 }
 
 /** Labels each balance band, merging neighbouring bands with equal rates. */

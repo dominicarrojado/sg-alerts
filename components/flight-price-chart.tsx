@@ -22,9 +22,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGetFlightSnapshotsChartData } from "@/lib/api-hooks";
 import { CHART_RANGE_LABELS } from "@/lib/constants";
 import { formatChartTickDate } from "@/lib/date";
-import { Currency, FetchStatus, FlightAirline } from "@/lib/enums";
+import { ChartRange, Currency, FetchStatus, FlightAirline } from "@/lib/enums";
 import { formatMoney, formatMoneyPeso } from "@/lib/number";
-import type { ChartRange } from "@/lib/types";
 import { FlightPriceChartTooltip } from "@/components/flight-price-chart-tooltip";
 
 type Props = {
@@ -38,7 +37,7 @@ export function FlightPriceChart({
   destinationCityCode,
   chartTitle,
 }: Props) {
-  const [range, setRange] = useState<ChartRange>("6m");
+  const [range, setRange] = useState(ChartRange.SixMonths);
   const [fetchStatus, chartData, getFlightSnapshotsChartData] =
     useGetFlightSnapshotsChartData(airline, destinationCityCode);
 
