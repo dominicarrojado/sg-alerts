@@ -172,6 +172,7 @@ export enum Routes {
   ScootFlightsTokyoHaneda = "/topics/scoot-flights/tokyo-haneda/",
   ScootFlightsMelbourne = "/topics/scoot-flights/melbourne/",
   ScootFlightsSapporo = "/topics/scoot-flights/sapporo/",
+  ScootFlightsKohSamui = "/topics/scoot-flights/koh-samui/",
   JetstarFlights = "/topics/jetstar-flights/",
   CebuPacificFlights = "/topics/cebu-pacific-flights/",
   CoeBiddingResults = "/topics/coe-bidding-results/",

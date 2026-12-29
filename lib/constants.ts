@@ -349,4 +349,5 @@ export const SCOOT_DESTINATION_LINKS: Partial<Record<string, string>> = {
   HND: Routes.ScootFlightsTokyoHaneda,
   MEL: Routes.ScootFlightsMelbourne,
   CTS: Routes.ScootFlightsSapporo,
+  USM: Routes.ScootFlightsKohSamui,
 };
