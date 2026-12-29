@@ -584,3 +584,19 @@ export enum FinancialDisclaimerType {
   MilesCreditCards = "miles-credit-cards",
   SavingsAccounts = "savings-accounts",
 }
+
+export enum ChartRange {
+  SixMonths = "6m",
+  OneYear = "1y",
+  TwoYears = "2y",
+}
+
+export enum SavingsAccountsSortKey {
+  Rate = "rate",
+  Interest = "interest",
+}
+
+export enum SortDirection {
+  Ascending = "ascending",
+  Descending = "descending",
+}

@@ -1,6 +1,7 @@
 "use client";
 
-import type { ChartRange, ChartTooltipPayloadItem } from "@/lib/types";
+import type { ChartRange } from "@/lib/enums";
+import type { ChartTooltipPayloadItem } from "@/lib/types";
 import { formatChartTickDate } from "@/lib/date";
 
 type Props = {

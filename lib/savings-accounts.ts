@@ -1,3 +1,4 @@
+import { SavingsAccountsSortKey, SortDirection } from "./enums";
 import { formatMoney } from "./number";
 import {
   SavingsAccount,
@@ -114,7 +115,9 @@ export function sortSavingsAccounts(
       return null;
     }
 
-    return key === "rate" ? route.annualisedRate : getMonthlyInterest(route);
+    return key === SavingsAccountsSortKey.Rate
+      ? route.annualisedRate
+      : getMonthlyInterest(route);
   };
 
   return [...accounts].sort((a, b) => {
@@ -125,7 +128,9 @@ export function sortSavingsAccounts(
       return Number(valueA === null) - Number(valueB === null);
     }
 
-    return direction === "ascending" ? valueA - valueB : valueB - valueA;
+    return direction === SortDirection.Ascending
+      ? valueA - valueB
+      : valueB - valueA;
   });
 }
 

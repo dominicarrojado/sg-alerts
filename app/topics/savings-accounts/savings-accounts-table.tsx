@@ -24,7 +24,11 @@ import {
   getShortMonthlyInterestLabel,
   sortSavingsAccounts,
 } from "@/lib/savings-accounts";
-import { FetchStatus } from "@/lib/enums";
+import {
+  FetchStatus,
+  SavingsAccountsSortKey,
+  SortDirection,
+} from "@/lib/enums";
 import { SavingsAccountsSort, SavingsRequirements } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -46,11 +50,14 @@ function getRequirementSummary(requirements: SavingsRequirements) {
   return labels.join(" · ") || "No bonus requirements";
 }
 
-const SORT_ICONS = { ascending: ArrowUp, descending: ArrowDown };
+const SORT_ICONS = {
+  [SortDirection.Ascending]: ArrowUp,
+  [SortDirection.Descending]: ArrowDown,
+};
 
 type SortableTableHeadProps = {
   label: string;
-  sortKey: SavingsAccountsSort["key"];
+  sortKey: SavingsAccountsSortKey;
   sort?: SavingsAccountsSort;
   onSort: (sort: SavingsAccountsSort) => void;
   className?: string;
@@ -76,7 +83,10 @@ function SortableTableHead({
         onClick={() =>
           onSort({
             key: sortKey,
-            direction: direction === "descending" ? "ascending" : "descending",
+            direction:
+              direction === SortDirection.Descending
+                ? SortDirection.Ascending
+                : SortDirection.Descending,
           })
         }
       >
@@ -133,14 +143,14 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
         <TableHead className={accountColumnClassName}>Account</TableHead>
         <SortableTableHead
           label="Highest Rate"
-          sortKey="rate"
+          sortKey={SavingsAccountsSortKey.Rate}
           sort={sort}
           onSort={setSort}
           className={rateColumnClassName}
         />
         <SortableTableHead
           label="Interest / Month"
-          sortKey="interest"
+          sortKey={SavingsAccountsSortKey.Interest}
           sort={sort}
           onSort={setSort}
           className={interestColumnClassName}

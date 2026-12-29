@@ -1,4 +1,4 @@
-import type { ChartRange } from "./types";
+import type { ChartRange } from "./enums";
 
 export function formatDate(date: string): string {
   const dateObj = new Date(date);

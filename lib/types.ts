@@ -8,6 +8,8 @@ import {
   GoogleAnalyticsEvent,
   JapanVisaType,
   Routes,
+  SavingsAccountsSortKey,
+  SortDirection,
   SsdcService,
   SsdcTestsService,
   SubscriptionTopic,
@@ -118,8 +120,6 @@ export type DepositRatesChartData = {
   chartData: Array<DepositRatesChartDataPoint>;
   chartConfig: Record<string, DepositRatesChartConfigEntry>;
 };
-
-export type ChartRange = "6m" | "1y" | "2y";
 
 export type ChartTooltipPayloadItem = {
   value?: number | string;
@@ -560,6 +560,6 @@ export type SavingsAccountsInfo = {
 };
 
 export type SavingsAccountsSort = {
-  key: "rate" | "interest";
-  direction: "ascending" | "descending";
+  key: SavingsAccountsSortKey;
+  direction: SortDirection;
 };

@@ -11,7 +11,6 @@ import {
   CdcTestSlotsDatesMap,
   CoeBiddingsInfo,
   DepositRatesChartData,
-  ChartRange,
   FlightPriceChartData,
   DepositRatesInfo,
   Flights,
@@ -35,6 +34,7 @@ import {
   SavingsAccountsInfo,
 } from "./types";
 import {
+  ChartRange,
   ApiEndpoint,
   BbdcService,
   CdcLessonsService,

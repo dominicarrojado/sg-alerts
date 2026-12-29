@@ -32,9 +32,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGetDepositRatesChartData } from "@/lib/api-hooks";
 import { CHART_RANGE_LABELS } from "@/lib/constants";
 import { formatChartTickDate } from "@/lib/date";
-import { FetchStatus, FinancialDisclaimerType } from "@/lib/enums";
+import { ChartRange, FetchStatus, FinancialDisclaimerType } from "@/lib/enums";
 import { getDepositRatesChartBankColor } from "@/lib/fixed-deposit-rates";
-import type { ChartRange } from "@/lib/types";
 import { DepositRatesChartTooltip } from "@/components/deposit-rates-chart-tooltip";
 import FinancialDisclaimer from "@/components/financial-disclaimer";
 
@@ -44,7 +43,7 @@ type Props = {
 };
 
 export function DepositRatesChart({ bank, title }: Props) {
-  const [range, setRange] = useState<ChartRange>("6m");
+  const [range, setRange] = useState(ChartRange.SixMonths);
   const [selectedBanks, setSelectedBanks] = useState<Array<string> | null>(
     null,
   );
