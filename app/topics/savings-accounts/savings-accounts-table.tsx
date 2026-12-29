@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -22,9 +22,12 @@ import {
   getHighestRoute,
   getRequirementLabels,
   getShortMonthlyInterestLabel,
+  SavingsAccountsSort,
+  sortSavingsAccounts,
 } from "@/lib/savings-accounts";
 import { FetchStatus } from "@/lib/enums";
 import { SavingsRequirements } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 type Props = {
   accountLinks?: Partial<Record<string, string>>;
@@ -44,10 +47,62 @@ function getRequirementSummary(requirements: SavingsRequirements) {
   return labels.join(" · ") || "No bonus requirements";
 }
 
+const SORT_ICONS = { ascending: ArrowUp, descending: ArrowDown };
+
+type SortableTableHeadProps = {
+  label: string;
+  sortKey: SavingsAccountsSort["key"];
+  sort?: SavingsAccountsSort;
+  onSort: (sort: SavingsAccountsSort) => void;
+  className?: string;
+};
+
+function SortableTableHead({
+  label,
+  sortKey,
+  sort,
+  onSort,
+  className,
+}: SortableTableHeadProps) {
+  const direction = sort?.key === sortKey ? sort.direction : undefined;
+  const Icon = direction ? SORT_ICONS[direction] : ArrowUpDown;
+  const words = label.split(" ");
+  const lastWord = words.pop();
+
+  return (
+    <TableHead aria-sort={direction} className={className}>
+      <button
+        type="button"
+        className="min-h-[3rem] w-full rounded-sm text-right hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        onClick={() =>
+          onSort({
+            key: sortKey,
+            direction: direction === "descending" ? "ascending" : "descending",
+          })
+        }
+      >
+        {words.join(" ")}{" "}
+        {/* Keeps the icon beside the last word when the label wraps */}
+        <span className="whitespace-nowrap">
+          {lastWord}
+          <Icon
+            aria-hidden="true"
+            className={cn(
+              "ml-1 inline h-3.5 w-3.5",
+              direction ? "text-foreground" : "opacity-50",
+            )}
+          />
+        </span>
+      </button>
+    </TableHead>
+  );
+}
+
 export function SavingsAccountsTable({ accountLinks }: Props) {
   const [fetchState, savingsAccountsInfo, getSavingsAccountsInfo] =
     useGetSavingsAccountsInfo();
   const { items: accounts, updatedAt } = savingsAccountsInfo;
+  const [sort, setSort] = useState<SavingsAccountsSort>();
 
   useEffect(() => {
     getSavingsAccountsInfo();
@@ -63,7 +118,7 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
   const accountCellClassName =
     "flex min-h-[4.5rem] flex-col justify-center sm:min-h-[3.5rem]";
   const accountColumnClassName = "pl-0 pr-2 sm:px-4";
-  const rateColumnClassName = "whitespace-nowrap px-2 text-right sm:px-4";
+  const rateColumnClassName = "px-2 text-right sm:px-4";
   const interestColumnClassName = "pl-2 pr-0 text-right sm:px-4";
 
   const tableColumns = (
@@ -77,10 +132,20 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
     <TableHeader>
       <TableRow>
         <TableHead className={accountColumnClassName}>Account</TableHead>
-        <TableHead className={rateColumnClassName}>Highest Rate</TableHead>
-        <TableHead className={interestColumnClassName}>
-          Interest / Month
-        </TableHead>
+        <SortableTableHead
+          label="Highest Rate"
+          sortKey="rate"
+          sort={sort}
+          onSort={setSort}
+          className={rateColumnClassName}
+        />
+        <SortableTableHead
+          label="Interest / Month"
+          sortKey="interest"
+          sort={sort}
+          onSort={setSort}
+          className={interestColumnClassName}
+        />
       </TableRow>
     </TableHeader>
   );
@@ -91,7 +156,7 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
       <br />
       Interest per month is an estimate for the balance shown. It assumes that
       you meet the requirements every month, and is not the most an account can
-      pay.
+      pay. A higher amount can simply come from a larger balance.
       <br />
       Salary and card spend are monthly amounts. Banks set their own rules on
       which salary credits and cards count.
@@ -141,6 +206,8 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
     );
   }
 
+  const sortedAccounts = sort ? sortSavingsAccounts(accounts, sort) : accounts;
+
   return (
     <Table className="my-6 table-fixed" data-clarity-unmask="true">
       {tableColumns}
@@ -150,7 +217,7 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
       </TableCaption>
       {tableHeader}
       <TableBody>
-        {accounts.map(({ id, name, link, routes }) => {
+        {sortedAccounts.map(({ id, name, link, routes }) => {
           const route = getHighestRoute(routes);
           const internalLink = accountLinks?.[id];
 
@@ -179,7 +246,9 @@ export function SavingsAccountsTable({ accountLinks }: Props) {
                   )}
                 </div>
               </TableCell>
-              <TableCell className={rateColumnClassName}>
+              <TableCell
+                className={cn(rateColumnClassName, "whitespace-nowrap")}
+              >
                 {route ? (
                   <>
                     <div className="font-medium">
