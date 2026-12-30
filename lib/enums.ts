@@ -254,6 +254,7 @@ export enum ApiEndpoint {
   TravelDealsInfo = "/travel-deals-checker/travel-deals-info",
   ThemeParkInfo = "/theme-park-checker/theme-park-info",
   LotteryInfo = "/lottery-checker/last-snowball-info",
+  LotteryDraws = "/lottery-draws",
   FacilitySlotsInfo = "/facilities-checker/slots-info",
   MoviesInfo = "/movie-checker/movies-info",
   RestaurantLastSlotsInfo = "/restaurant-checker/last-slots-info",
