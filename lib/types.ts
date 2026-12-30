@@ -411,6 +411,17 @@ export type LotteryJackpotInfo = {
   resultsLink: string;
 };
 
+export type LotteryDraw = {
+  drawNumber: number;
+  drawDate: string;
+  group1Prize: number;
+  group1Winners: number;
+};
+
+export type LotteryDrawsInfo = {
+  items: Array<LotteryDraw>;
+};
+
 export type Movie = {
   title: string;
   language: string;

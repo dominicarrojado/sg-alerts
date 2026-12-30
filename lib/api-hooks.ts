@@ -16,6 +16,7 @@ import {
   Flights,
   FlightsInfo,
   JapanVisaSlotsDatesMap,
+  LotteryDrawsInfo,
   LotteryJackpotInfo,
   SsdcSlotsDatesMap,
   SsdcTestSlotsDatesInfo,
@@ -919,6 +920,35 @@ export function useGetTotoSnowballInfo() {
   };
 
   return [fetchStatus, totoSnowballInfo, getTotoSnowballInfo] as const;
+}
+
+export function useGetTotoDraws() {
+  const [fetchStatus, setFetchStatus] = useState(FetchStatus.Idle);
+  const [totoDrawsInfo, setTotoDrawsInfo] = useState<LotteryDrawsInfo>({
+    items: [],
+  });
+  const getTotoDraws = async () => {
+    try {
+      setFetchStatus(FetchStatus.Loading);
+
+      const axios = (await import("axios")).default;
+      const res = await axios.get(
+        `${API_URL}${ApiEndpoint.LotteryDraws}?service=${LotteryService.TOTO}`,
+      );
+      const resData = res.data;
+
+      if (!Array.isArray(resData?.items)) {
+        throw new Error("Invalid data");
+      }
+
+      setTotoDrawsInfo(resData);
+      setFetchStatus(FetchStatus.Success);
+    } catch (err) {
+      setFetchStatus(FetchStatus.Failure);
+    }
+  };
+
+  return [fetchStatus, totoDrawsInfo, getTotoDraws] as const;
 }
 
 export function useGetFacilitySlotsInfo(service: FacilityService) {

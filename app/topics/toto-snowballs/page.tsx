@@ -10,6 +10,7 @@ import AdUnit from "@/components/ad-unit";
 import { Routes, TelegramChannel, TopicTitle } from "@/lib/enums";
 import { META_OPEN_GRAPH, META_TWITTER } from "@/app/shared-metadata";
 import TotoSnowballInfo from "./toto-snowball-info";
+import { TotoDrawsTable } from "./toto-draws-table";
 
 const title = "TOTO Snowballs";
 const description =
@@ -46,6 +47,7 @@ export default function TotoSnowballs() {
         </Subheading>
       </div>
       <TotoSnowballInfo />
+      <TotoDrawsTable />
       <Paragraph>
         <Anchor
           href="https://online.singaporepools.com/en/lottery/how-play-toto"
