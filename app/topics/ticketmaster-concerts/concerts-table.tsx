@@ -5,7 +5,6 @@ import { Ticket } from "lucide-react";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -21,6 +20,7 @@ import { parseConcertDateTime } from "@/lib/date";
 import { FetchStatus } from "@/lib/enums";
 
 const COLLAPSED_ROWS_COUNT = 10;
+const CAPTION_ID = "concerts-table-caption";
 
 export function ConcertsTable() {
   const [fetchState, { items, updatedAt }, getConcertsInfo] =
@@ -76,18 +76,11 @@ export function ConcertsTable() {
   return (
     <div className="my-6">
       <Table
-        className="table-fixed caption-top"
+        className="table-fixed"
+        aria-labelledby={CAPTION_ID}
         aria-busy={!isLoaded}
         data-clarity-unmask="true"
       >
-        <TableCaption className="mb-2 mt-0 text-left sm:px-4">
-          Concerts with tickets on Ticketmaster now.{" "}
-          {isLoaded ? (
-            updatedText
-          ) : (
-            <Skeleton className="inline-block h-4 w-72 align-middle" />
-          )}
-        </TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead className={concertColumnClassName}>Concert</TableHead>
@@ -123,9 +116,19 @@ export function ConcertsTable() {
             : Array.from({ length: COLLAPSED_ROWS_COUNT }).map((_, index) => (
                 <TableRow key={index}>
                   <TableCell className={concertColumnClassName}>
-                    <Skeleton className="h-5 w-full" />
-                    <Skeleton className="mt-1 h-5 w-2/3" />
-                    <Skeleton className="mt-1 h-5 w-4/5 sm:hidden" />
+                    {/* Same lines as a typical concert, so the page barely moves when they load */}
+                    <div className="space-y-1 py-0.5">
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-4/5" />
+                      <Skeleton className="hidden h-4 w-1/2 sm:block" />
+                    </div>
+                    <div className="mt-1 py-0.5">
+                      <Skeleton className="h-4 w-2/3" />
+                    </div>
+                    <div className="mt-1 space-y-1 py-0.5 sm:hidden">
+                      <Skeleton className="h-4 w-4/5" />
+                      <Skeleton className="h-4 w-1/3" />
+                    </div>
                   </TableCell>
                   <TableCell className={dateColumnClassName}>
                     <Skeleton className="h-5 w-full" />
@@ -148,6 +151,20 @@ export function ConcertsTable() {
           {isExpanded ? "Show fewer concerts" : "Show all concerts"}
         </Button>
       )}
+      {/* Not a table caption, because the button must be between the rows and this text */}
+      <div
+        id={CAPTION_ID}
+        className="mt-4 text-center text-sm text-muted-foreground"
+        data-clarity-unmask="true"
+      >
+        {!isLoaded && (
+          <div className="flex h-5 items-center justify-center">
+            <Skeleton className="h-4 w-72" />
+          </div>
+        )}
+        {isLoaded && updatedText && <div>{updatedText}</div>}
+        <div>Concerts with tickets on Ticketmaster now.</div>
+      </div>
     </div>
   );
 }

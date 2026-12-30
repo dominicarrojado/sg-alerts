@@ -78,6 +78,16 @@ describe("TotoDrawsTable", () => {
     const getDrawRows = () => screen.getAllByRole("row").slice(1);
 
     expect(button).toHaveAttribute("aria-expanded", "false");
+
+    const table = screen.getByRole("table", { name: /^Latest TOTO draws\./ });
+    const caption = screen.getByText(/^Latest TOTO draws\./);
+    // The button is between the rows and the caption
+    expect(table.compareDocumentPosition(button)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(button.compareDocumentPosition(caption)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
     expect(getDrawRows()).toHaveLength(5);
     expect(screen.getByText("S$1,000,000")).toBeInTheDocument();
 
