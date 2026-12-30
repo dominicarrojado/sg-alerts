@@ -62,6 +62,12 @@ export const CATEGORY_ITEMS = [
     href: Routes.TravelCategory,
   },
   {
+    emoji: "🎬",
+    title: "Entertainment",
+    description: "Concerts, Movies",
+    href: Routes.EntertainmentCategory,
+  },
+  {
     emoji: "🏸",
     title: "Sports",
     description: (
@@ -89,12 +95,6 @@ export const CATEGORY_ITEMS = [
     title: "Events",
     description: "Blood Drives",
     href: Routes.EventsCategory,
-  },
-  {
-    emoji: "🎬",
-    title: "Entertainment",
-    description: "Concerts, Movies",
-    href: Routes.EntertainmentCategory,
   },
   {
     emoji: "🎢",
