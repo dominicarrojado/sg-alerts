@@ -71,9 +71,10 @@ describe("TotoDrawsTable", () => {
 
     render(<TotoDrawsTable />);
 
-    const button = await screen.findByRole("button", {
-      name: "Show older draws",
-    });
+    const button = screen.getByRole("button", { name: "Show older draws" });
+    expect(button).toBeDisabled();
+    await waitFor(() => expect(button).toBeEnabled());
+
     const getDrawRows = () => screen.getAllByRole("row").slice(1);
 
     expect(button).toHaveAttribute("aria-expanded", "false");

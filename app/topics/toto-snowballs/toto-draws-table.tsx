@@ -101,11 +101,11 @@ export function TotoDrawsTable() {
               ))}
         </TableBody>
       </Table>
-      {!isLoaded && <Skeleton className="mt-2 h-10 w-full" />}
-      {isLoaded && draws.length > COLLAPSED_ROWS_COUNT && (
+      {(!isLoaded || draws.length > COLLAPSED_ROWS_COUNT) && (
         <Button
           variant="ghost"
           className="mt-2 w-full"
+          disabled={!isLoaded}
           aria-expanded={isExpanded}
           onClick={() => setIsExpanded(!isExpanded)}
         >
