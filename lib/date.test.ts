@@ -29,13 +29,17 @@ describe("parseConcertDateTime", () => {
     expect(parseConcertDateTime(dateTime)).toEqual({ text, timestamp });
   });
 
-  it.each(["To be confirmed", "04 Foo 2027 (Sun.) 08:00 pm", ""])(
-    "keeps unmatched text and sorts it last: %p",
-    (dateTime) => {
-      expect(parseConcertDateTime(dateTime)).toEqual({
-        text: dateTime,
-        timestamp: Number.MAX_SAFE_INTEGER,
-      });
-    },
-  );
+  it.each([
+    "To be confirmed",
+    "04 Foo 2027 (Sun.) 08:00 pm",
+    "31 Feb 2027 (Sun.)",
+    "04 Apr 2027 (Sun.) 13:00 pm",
+    "04 Apr 2027 (Sun.) 08:60 pm",
+    "",
+  ])("keeps unmatched text and sorts it last: %p", (dateTime) => {
+    expect(parseConcertDateTime(dateTime)).toEqual({
+      text: dateTime,
+      timestamp: Number.MAX_SAFE_INTEGER,
+    });
+  });
 });

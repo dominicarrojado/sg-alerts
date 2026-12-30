@@ -73,14 +73,15 @@ export function parseConcertDateTime(dateTime: string): {
   timestamp: number;
 } {
   const match =
-    /^(\d{1,2}) ([a-z]{3}) (\d{4}) \([a-z]+\.?\)(?: (\d{1,2}):(\d{2}) ([ap])m)?$/i.exec(
+    /^(\d{1,2}) ([a-z]{3}) (\d{4}) \([a-z]+\.?\)(?: (0?[1-9]|1[0-2]):([0-5]\d) ([ap])m)?$/i.exec(
       dateTime,
     );
   const monthIndex = MONTHS.indexOf(match?.[2].toLowerCase() ?? "");
+  // Sorts last
+  const unmatched = { text: dateTime, timestamp: Number.MAX_SAFE_INTEGER };
 
   if (!match || monthIndex === -1) {
-    // Sorts last
-    return { text: dateTime, timestamp: Number.MAX_SAFE_INTEGER };
+    return unmatched;
   }
 
   const [, day, , year, hour12, minutes, period] = match;
@@ -94,6 +95,12 @@ export function parseConcertDateTime(dateTime: string): {
     hours,
     Number(minutes ?? 0),
   );
+
+  // Date.UTC turns days that do not exist, such as 31 Feb, into another date
+  if (new Date(timestamp).getUTCDate() !== Number(day)) {
+    return unmatched;
+  }
+
   const date = new Intl.DateTimeFormat("en-GB", {
     year: "numeric",
     month: "long",
