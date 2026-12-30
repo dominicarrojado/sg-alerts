@@ -440,6 +440,20 @@ export type MoviesInfo = {
   updatedAt: string;
 };
 
+export type Concert = {
+  id: string;
+  dateTime: string;
+  title: string;
+  venue: string;
+  imageUrl: string;
+  bookingLink: string;
+};
+
+export type ConcertsInfo = {
+  items: Array<Concert>;
+  updatedAt: string;
+};
+
 export type RestaurantSlot = {
   tableName: string;
   mealTypeName: string;

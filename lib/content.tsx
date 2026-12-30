@@ -93,7 +93,7 @@ export const CATEGORY_ITEMS = [
   {
     emoji: "🎬",
     title: "Entertainment",
-    description: "Movies",
+    description: "Concerts, Movies",
     href: Routes.EntertainmentCategory,
   },
   {
@@ -258,6 +258,10 @@ export const TOPICS_MENU_ITEMS = [
   {
     title: "Pasir Ris Badminton Court Slots",
     href: Routes.BadmintonCourtSlotsPasirRis,
+  },
+  {
+    title: "Ticketmaster Concerts",
+    href: Routes.TicketmasterConcerts,
   },
   {
     title: "Golden Village (GV) Movies",
@@ -710,6 +714,21 @@ export const MONEY_TELEGRAM_CHANNELS: TelegramPublicChannels = [
     topicRoute: Routes.TotoSnowballs,
   },
   NEW_FEATURES_TELEGRAM_CHANNEL,
+];
+
+export const ENTERTAINMENT_TELEGRAM_CHANNELS: TelegramPublicChannels = [
+  {
+    id: TelegramChannel.TicketmasterConcerts,
+    title: TopicTitle.TicketmasterConcerts,
+    description: (
+      <>
+        Receive notifications when sold-out{" "}
+        <strong className="font-medium">concert tickets</strong> become
+        available again on Ticketmaster Singapore.
+      </>
+    ),
+    topicRoute: Routes.TicketmasterConcerts,
+  },
 ];
 
 export const THEME_PARK_TELEGRAM_CHANNELS: TelegramPublicChannels = [

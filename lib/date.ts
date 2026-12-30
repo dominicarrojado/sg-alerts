@@ -50,3 +50,61 @@ export function formatChartTickDate(date: string, _range: ChartRange): string {
     year: "numeric",
   }).format(dateObj);
 }
+
+const MONTHS = [
+  "jan",
+  "feb",
+  "mar",
+  "apr",
+  "may",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "oct",
+  "nov",
+  "dec",
+];
+
+// Parses "04 Apr 2027 (Sun.) 08:00 pm", where the time is optional. The parts
+// are handled as UTC so the Singapore date and time are the same for everyone.
+export function parseConcertDateTime(dateTime: string): {
+  text: string;
+  timestamp: number;
+} {
+  const match =
+    /^(\d{1,2}) ([a-z]{3}) (\d{4}) \([a-z]+\.?\)(?: (\d{1,2}):(\d{2}) ([ap])m)?$/i.exec(
+      dateTime,
+    );
+  const monthIndex = MONTHS.indexOf(match?.[2].toLowerCase() ?? "");
+
+  if (!match || monthIndex === -1) {
+    // Sorts last
+    return { text: dateTime, timestamp: Number.MAX_SAFE_INTEGER };
+  }
+
+  const [, day, , year, hour12, minutes, period] = match;
+  const hours = hour12
+    ? (Number(hour12) % 12) + (period.toLowerCase() === "p" ? 12 : 0)
+    : 0;
+  const timestamp = Date.UTC(
+    Number(year),
+    monthIndex,
+    Number(day),
+    hours,
+    Number(minutes ?? 0),
+  );
+  const date = new Intl.DateTimeFormat("en-GB", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(timestamp);
+  const weekday = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    timeZone: "UTC",
+  }).format(timestamp);
+  const time = hour12 ? ` @ ${formatTime(`${hours}:${minutes}`)}` : "";
+
+  return { text: `${date}${time} (${weekday})`, timestamp };
+}

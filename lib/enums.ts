@@ -191,6 +191,7 @@ export enum Routes {
   MoviesShaw = "/topics/shaw-theatres-movies/",
   RestaurantsBurntEnds = "/topics/burnt-ends-table-reservation-slots/",
   EventsBloodDrive = "/topics/community-blood-drives/",
+  TicketmasterConcerts = "/topics/ticketmaster-concerts/",
   CdcAnnouncements = "/topics/cdc-announcements/",
   SsdcAnnouncements = "/topics/ssdc-announcements/",
   BbdcAnnouncements = "/topics/bbdc-announcements/",
@@ -259,6 +260,7 @@ export enum ApiEndpoint {
   MoviesInfo = "/movie-checker/movies-info",
   RestaurantLastSlotsInfo = "/restaurant-checker/last-slots-info",
   EventsInfo = "/event-checker/events-info",
+  ConcertsInfo = "/concert-checker/concerts-info",
   AnnouncementsInfo = "/announcements-checker/announcements-info",
   TravelCreditCardsInfo = "/travel-credit-cards-checker/travel-credit-cards-info",
   SavingsAccountsInfo = "/savings-accounts-checker/savings-accounts-info",
@@ -404,6 +406,10 @@ export enum EventService {
   RED_CROSS = "red-cross",
 }
 
+export enum ConcertService {
+  TICKETMASTER = "ticketmaster",
+}
+
 export enum AnnouncementService {
   CDC = "cdc",
   SSDC = "ssdc",
@@ -454,6 +460,7 @@ export enum TopicTitle {
   MoviesShaw = "🎬 Movies with English Subtitles (Shaw)",
   RestaurantsBurntEnds = "🍽️ Table Reservation Slots (Burnt Ends)",
   EventsBloodDrive = "🏥 Community Blood Drives",
+  TicketmasterConcerts = "🎫 Concert Tickets (Ticketmaster)",
   CdcAnnouncements = "🚘 CDC Announcements",
   SsdcAnnouncements = "🚘 SSDC Announcements",
   BbdcAnnouncements = "🚘 BBDC Announcements",
@@ -508,6 +515,7 @@ export enum TelegramChannel {
   BadmintonCourtSlotsPasirRis = "SGAlertsBadmintonCourtSlotsPSR",
   MilesCreditCards = "SGAlertsMilesCreditCards",
   SavingsAccounts = "SGAlertsSavingsAccounts",
+  TicketmasterConcerts = "SGAlertsTicketmasterConcerts",
 }
 
 export enum TelegramChannelLink {
