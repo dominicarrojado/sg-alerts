@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import axios from "axios";
 import { TotoDrawsTable } from "./toto-draws-table";
 
@@ -48,6 +54,39 @@ describe("TotoDrawsTable", () => {
     expect(mockGet).toHaveBeenCalledWith(
       expect.stringMatching(/\/lottery-draws\?service=toto$/),
     );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("shows the latest 5 draws until the older ones are requested", async () => {
+    mockGet.mockResolvedValue({
+      data: {
+        items: Array.from({ length: 20 }, (_, index) => ({
+          drawNumber: 4247 - index,
+          drawDate: "2026-12-28",
+          group1Prize: 1000000 + index,
+          group1Winners: 1,
+        })),
+      },
+    });
+
+    render(<TotoDrawsTable />);
+
+    const button = await screen.findByRole("button", {
+      name: "Show older draws",
+    });
+    const getDrawRows = () => screen.getAllByRole("row").slice(1);
+
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(getDrawRows()).toHaveLength(5);
+    expect(screen.getByText("S$1,000,000")).toBeInTheDocument();
+
+    fireEvent.click(button);
+    expect(button).toHaveAccessibleName("Show fewer draws");
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(getDrawRows()).toHaveLength(20);
+
+    fireEvent.click(button);
+    expect(getDrawRows()).toHaveLength(5);
   });
 
   it.each([

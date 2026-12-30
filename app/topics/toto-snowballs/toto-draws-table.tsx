@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -10,18 +10,22 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetTotoDraws } from "@/lib/api-hooks";
 import { formatDateOnly } from "@/lib/date";
 import { FetchStatus } from "@/lib/enums";
 import { formatMoney } from "@/lib/number";
 
-// The API returns up to this many draws
-const SKELETON_ROWS_COUNT = 20;
+const COLLAPSED_ROWS_COUNT = 5;
 
 export function TotoDrawsTable() {
   const [fetchState, { items: draws }, getTotoDraws] = useGetTotoDraws();
+  const [isExpanded, setIsExpanded] = useState(false);
   const isLoaded = fetchState === FetchStatus.Success;
+  const visibleDraws = isExpanded
+    ? draws
+    : draws.slice(0, COLLAPSED_ROWS_COUNT);
 
   useEffect(() => {
     getTotoDraws();
@@ -35,56 +39,79 @@ export function TotoDrawsTable() {
 
   // Narrower padding on mobile so the table fits without scrolling
   const dateColumnClassName = "pl-0 pr-2 sm:px-4";
-  const prizeColumnClassName = "px-2 text-right sm:px-4";
+  const prizeColumnClassName = "pl-0 pr-2 text-right sm:px-4";
   const winnersColumnClassName = "pl-2 pr-0 text-right sm:px-4";
 
   return (
-    <Table
-      className="my-6 caption-top"
-      aria-busy={!isLoaded}
-      data-clarity-unmask="true"
-    >
-      <TableCaption className="mb-2 mt-0 text-left sm:px-4">
-        Latest TOTO draws. The Group 1 prize is the total for all winners.
-      </TableCaption>
-      <TableHeader>
-        <TableRow>
-          <TableHead className={dateColumnClassName}>Draw date</TableHead>
-          <TableHead className={prizeColumnClassName}>Group 1 prize</TableHead>
-          <TableHead className={winnersColumnClassName}>Winners</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {isLoaded
-          ? draws.map(
-              ({ drawNumber, drawDate, group1Prize, group1Winners }) => (
-                <TableRow key={drawNumber}>
+    <div className="my-6">
+      <Table
+        className="table-fixed caption-top"
+        aria-busy={!isLoaded}
+        data-clarity-unmask="true"
+      >
+        <TableCaption className="mb-2 mt-0 text-left sm:px-4">
+          Latest TOTO draws. The Group 1 prize is the total for all winners.
+        </TableCaption>
+        {/* Fixed widths, so the columns do not move when the draws load */}
+        <colgroup>
+          <col />
+          <col className="w-[6.25rem] sm:w-48" />
+          <col className="w-20 sm:w-36" />
+        </colgroup>
+        <TableHeader>
+          <TableRow>
+            <TableHead className={dateColumnClassName}>Draw date</TableHead>
+            <TableHead className={prizeColumnClassName}>
+              Group 1 prize
+            </TableHead>
+            <TableHead className={winnersColumnClassName}>Winners</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {isLoaded
+            ? visibleDraws.map(
+                ({ drawNumber, drawDate, group1Prize, group1Winners }) => (
+                  <TableRow key={drawNumber}>
+                    <TableCell className={dateColumnClassName}>
+                      {formatDateOnly(drawDate)}
+                    </TableCell>
+                    <TableCell
+                      className={`${prizeColumnClassName} font-medium`}
+                    >
+                      {formatMoney(group1Prize)}
+                    </TableCell>
+                    <TableCell className={winnersColumnClassName}>
+                      {group1Winners || "No winner"}
+                    </TableCell>
+                  </TableRow>
+                ),
+              )
+            : Array.from({ length: COLLAPSED_ROWS_COUNT }).map((_, index) => (
+                <TableRow key={index}>
                   <TableCell className={dateColumnClassName}>
-                    {formatDateOnly(drawDate)}
+                    <Skeleton className="h-5 w-full" />
                   </TableCell>
-                  <TableCell className={`${prizeColumnClassName} font-medium`}>
-                    {formatMoney(group1Prize)}
+                  <TableCell className={prizeColumnClassName}>
+                    <Skeleton className="h-5 w-full" />
                   </TableCell>
                   <TableCell className={winnersColumnClassName}>
-                    {group1Winners || "No winner"}
+                    <Skeleton className="h-5 w-full" />
                   </TableCell>
                 </TableRow>
-              ),
-            )
-          : Array.from({ length: SKELETON_ROWS_COUNT }).map((_, index) => (
-              <TableRow key={index}>
-                <TableCell className={dateColumnClassName}>
-                  <Skeleton className="h-5 w-full" />
-                </TableCell>
-                <TableCell className={prizeColumnClassName}>
-                  <Skeleton className="h-5 w-full" />
-                </TableCell>
-                <TableCell className={winnersColumnClassName}>
-                  <Skeleton className="h-5 w-full" />
-                </TableCell>
-              </TableRow>
-            ))}
-      </TableBody>
-    </Table>
+              ))}
+        </TableBody>
+      </Table>
+      {!isLoaded && <Skeleton className="mt-2 h-10 w-full" />}
+      {isLoaded && draws.length > COLLAPSED_ROWS_COUNT && (
+        <Button
+          variant="ghost"
+          className="mt-2 w-full"
+          aria-expanded={isExpanded}
+          onClick={() => setIsExpanded(!isExpanded)}
+        >
+          {isExpanded ? "Show fewer draws" : "Show older draws"}
+        </Button>
+      )}
+    </div>
   );
 }
