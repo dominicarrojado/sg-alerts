@@ -19,7 +19,7 @@ import { Anchor } from "./ui/anchor";
 
 type Props = {
   service: ThemeParkService;
-  facilityUrlAffix?: string;
+  facilityUrlAffix: string;
 };
 
 export function ThemeParkFacilitiesTable({ service, facilityUrlAffix }: Props) {
@@ -114,20 +114,14 @@ export function ThemeParkFacilitiesTable({ service, facilityUrlAffix }: Props) {
           return (
             <TableRow key={id}>
               <TableCell className="align-top">
-                {facilityUrlAffix ? (
-                  <Anchor
-                    href={`https://www.tokyodisneyresort.jp/en/${facilityUrlAffix}/attraction/detail/${id}/`}
-                    isExternal
-                  >
-                    <span className="inline-block font-medium [text-wrap:balance]">
-                      {name}
-                    </span>
-                  </Anchor>
-                ) : (
+                <Anchor
+                  href={`https://www.tokyodisneyresort.jp/en/${facilityUrlAffix}/attraction/detail/${id}/`}
+                  isExternal
+                >
                   <span className="inline-block font-medium [text-wrap:balance]">
                     {name}
                   </span>
-                )}
+                </Anchor>
                 <div className="mt-1 sm:hidden">{statusAndPasses}</div>
               </TableCell>
               <TableCell className="hidden align-top sm:table-cell">

@@ -182,7 +182,6 @@ export enum Routes {
   BbdcAppointmentSlots = "/topics/bbdc-appointment-slots/",
   TokyoDisneylandAttractionUpdates = "/topics/tokyo-disneyland-attraction-updates/",
   TokyoDisneySeaAttractionUpdates = "/topics/tokyo-disneysea-attraction-updates/",
-  ShanghaiDisneylandAttractionUpdates = "/topics/shanghai-disneyland-attraction-updates/",
   TotoSnowballs = "/topics/toto-snowballs/",
   BadmintonCourtSlotsOurTampinesHub = "/topics/badminton-court-slots-our-tampines-hub/",
   BadmintonCourtSlotsHeartbeatBedok = "/topics/badminton-court-slots-heartbeat-bedok/",
@@ -384,7 +383,6 @@ export enum TravelDealsService {
 export enum ThemeParkService {
   TokyoDisneylandAttractions = "tokyo-disneyland-attractions",
   TokyoDisneySeaAttractions = "tokyo-disneysea-attractions",
-  ShanghaiDisneylandAttractions = "shanghai-disneyland-attractions",
 }
 
 export enum LotteryService {
@@ -441,7 +439,6 @@ export enum TopicTitle {
   JapanVisaBusiness = "🇯🇵 Japan Visa Appointment Slots (Business/COE/Spouse)",
   TokyoDisneylandAttractions = "🏰 Tokyo Disneyland Attraction Updates",
   TokyoDisneySeaAttractions = "⛰️ Tokyo DisneySea Attraction Updates",
-  ShanghaiDisneylandAttractions = "🦊 Shanghai Disneyland Attraction Updates",
   KtmTrainTickets = "🚆 KTM Train Tickets",
   SingaporeAirlinesFlights = "✈️ Flight Prices (Singapore Airlines)",
   ScootFlights = "✈️ Flight Prices (Scoot)",
@@ -493,7 +490,6 @@ export enum TelegramChannel {
   JapanVisaOthers = "SGAlertsJapanVisaOthers",
   TokyoDisneylandAttractions = "SGAlertsTokyoDisneyland",
   TokyoDisneySeaAttractions = "SGAlertsTokyoDisneySea",
-  ShanghaiDisneylandAttractions = "SGAlertsShanghaiDisneyland",
   KtmTrainTickets = "SGAlertsKTMTrainTickets",
   SingaporeAirlinesFlights = "SGAlertsSingaporeAirlinesFlights",
   ScootFlights = "SGAlertsScootFlights",
