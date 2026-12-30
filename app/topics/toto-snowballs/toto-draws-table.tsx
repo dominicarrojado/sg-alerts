@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -18,6 +17,7 @@ import { FetchStatus } from "@/lib/enums";
 import { formatMoney } from "@/lib/number";
 
 const COLLAPSED_ROWS_COUNT = 5;
+const CAPTION_ID = "toto-draws-table-caption";
 
 export function TotoDrawsTable() {
   const [fetchState, { items: draws }, getTotoDraws] = useGetTotoDraws();
@@ -45,13 +45,11 @@ export function TotoDrawsTable() {
   return (
     <div className="my-6">
       <Table
-        className="table-fixed caption-top"
+        className="table-fixed"
+        aria-labelledby={CAPTION_ID}
         aria-busy={!isLoaded}
         data-clarity-unmask="true"
       >
-        <TableCaption className="mb-2 mt-0 text-left sm:px-4">
-          Latest TOTO draws. The Group 1 prize is the total for all winners.
-        </TableCaption>
         {/* Fixed widths, so the columns do not move when the draws load */}
         <colgroup>
           <col />
@@ -112,6 +110,14 @@ export function TotoDrawsTable() {
           {isExpanded ? "Show fewer draws" : "Show older draws"}
         </Button>
       )}
+      {/* Not a table caption, because the button must be between the rows and this text */}
+      <div
+        id={CAPTION_ID}
+        className="mt-4 text-center text-sm text-muted-foreground"
+        data-clarity-unmask="true"
+      >
+        Latest TOTO draws. The Group 1 prize is the total for all winners.
+      </div>
     </div>
   );
 }

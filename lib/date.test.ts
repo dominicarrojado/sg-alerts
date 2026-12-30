@@ -1,8 +1,45 @@
-import { formatDateOnly } from "./date";
+import { formatDateOnly, parseConcertDateTime } from "./date";
 
 describe("formatDateOnly", () => {
   // Run with TZ=America/New_York to check time zones west of UTC
   it("keeps the calendar day of a date without a time", () => {
     expect(formatDateOnly("2027-01-01")).toBe("1 January 2027");
+  });
+});
+
+describe("parseConcertDateTime", () => {
+  it.each([
+    [
+      "04 Apr 2027 (Sun.) 08:00 pm",
+      "4 April 2027 @ 8:00 PM (Sunday)",
+      Date.UTC(2027, 3, 4, 20),
+    ],
+    ["04 Apr 2027 (Sun.)", "4 April 2027 (Sunday)", Date.UTC(2027, 3, 4)],
+    [
+      "31 Dec 2027 (Fri.) 12:00 am",
+      "31 December 2027 @ 12:00 AM (Friday)",
+      Date.UTC(2027, 11, 31),
+    ],
+    [
+      "31 Dec 2027 (Fri.) 12:30 pm",
+      "31 December 2027 @ 12:30 PM (Friday)",
+      Date.UTC(2027, 11, 31, 12, 30),
+    ],
+  ])("formats %s", (dateTime, text, timestamp) => {
+    expect(parseConcertDateTime(dateTime)).toEqual({ text, timestamp });
+  });
+
+  it.each([
+    "To be confirmed",
+    "04 Foo 2027 (Sun.) 08:00 pm",
+    "31 Feb 2027 (Sun.)",
+    "04 Apr 2027 (Sun.) 13:00 pm",
+    "04 Apr 2027 (Sun.) 08:60 pm",
+    "",
+  ])("keeps unmatched text and sorts it last: %p", (dateTime) => {
+    expect(parseConcertDateTime(dateTime)).toEqual({
+      text: dateTime,
+      timestamp: Number.MAX_SAFE_INTEGER,
+    });
   });
 });

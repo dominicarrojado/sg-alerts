@@ -28,6 +28,7 @@ import {
   TrainTimeSlotsInfo,
   TravelDealInfo,
   MoviesInfo,
+  ConcertsInfo,
   RestaurantSlotsInfo,
   EventsInfo,
   AnnouncementsInfo,
@@ -48,6 +49,7 @@ import {
   JapanVisaType,
   LotteryService,
   MovieService,
+  ConcertService,
   Restaurant,
   EventService,
   AnnouncementService,
@@ -1096,6 +1098,40 @@ export function useGetMoviesInfo(service: MovieService) {
   };
 
   return [fetchStatus, moviesInfo, getMoviesInfo] as const;
+}
+
+export function useGetConcertsInfo() {
+  const [fetchStatus, setFetchStatus] = useState(FetchStatus.Idle);
+  const [concertsInfo, setConcertsInfo] = useState<ConcertsInfo>({
+    items: [],
+    updatedAt: "",
+  });
+  const getConcertsInfo = async () => {
+    try {
+      setFetchStatus(FetchStatus.Loading);
+
+      const axios = (await import("axios")).default;
+      const res = await axios.get(
+        `${API_URL}${ApiEndpoint.ConcertsInfo}?service=${ConcertService.TICKETMASTER}`,
+      );
+      const resData = res.data;
+
+      if (!Array.isArray(resData?.items)) {
+        throw new Error("Invalid data");
+      }
+
+      setConcertsInfo({
+        items: resData.items,
+        // Empty until the first scan
+        updatedAt: resData.updatedAt ? formatDateTime(resData.updatedAt) : "",
+      });
+      setFetchStatus(FetchStatus.Success);
+    } catch (err) {
+      setFetchStatus(FetchStatus.Failure);
+    }
+  };
+
+  return [fetchStatus, concertsInfo, getConcertsInfo] as const;
 }
 
 export function useGetRestaurantSlotsInfo(restaurant: Restaurant) {

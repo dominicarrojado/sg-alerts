@@ -5,12 +5,17 @@ import Heading from "@/components/ui/heading";
 import Subheading from "@/components/ui/subheading";
 import { Routes } from "@/lib/enums";
 import { META_OPEN_GRAPH, META_TWITTER } from "@/app/shared-metadata";
+import PageSeparator from "@/components/page-separator";
 import SubscribeForm from "@/components/subscribe-form";
-import { ENTERTAINMENT_NOTIFICATION_SETTINGS } from "@/lib/content";
+import TelegramChannels from "@/components/telegram-channels";
+import {
+  ENTERTAINMENT_NOTIFICATION_SETTINGS,
+  ENTERTAINMENT_TELEGRAM_CHANNELS,
+} from "@/lib/content";
 
 const title = "Entertainment in Singapore";
 const description =
-  "Subscribe to get notified on topics related to entertainment in Singapore such as new movie releases.";
+  "Subscribe to get notified on topics related to entertainment in Singapore such as concert tickets and new movie releases.";
 const url = Routes.EntertainmentCategory;
 
 export const metadata: Metadata = {
@@ -40,6 +45,8 @@ export default function Entertainment() {
           <Heading>{title}</Heading>
           <Subheading>{description}</Subheading>
         </div>
+        <TelegramChannels channels={ENTERTAINMENT_TELEGRAM_CHANNELS} />
+        <PageSeparator>OR</PageSeparator>
         <SubscribeForm
           defaultTopics={ENTERTAINMENT_NOTIFICATION_SETTINGS}
           backButtonRoute={Routes.Home}
