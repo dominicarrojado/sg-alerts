@@ -85,7 +85,7 @@ export function ConcertsTable() {
           {isLoaded ? (
             updatedText
           ) : (
-            <Skeleton className="inline-block h-4 w-64 align-middle" />
+            <Skeleton className="inline-block h-4 w-72 align-middle" />
           )}
         </TableCaption>
         <TableHeader>
