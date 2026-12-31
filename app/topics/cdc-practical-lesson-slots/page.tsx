@@ -10,6 +10,7 @@ import PageScroller from "@/components/page-scroller";
 import AdUnit from "@/components/ad-unit";
 import { Routes, TelegramChannel, TopicTitle } from "@/lib/enums";
 import { META_OPEN_GRAPH, META_TWITTER } from "@/app/shared-metadata";
+import { CdcBulkReleases } from "./cdc-bulk-releases";
 import { CdcLessonSlotsTable } from "./cdc-lesson-slots-table";
 
 const title = "ComfortDelGro Driving Centre Practical Lesson Slots";
@@ -47,6 +48,7 @@ export default function CdcPracticalLessonSlots() {
         </Subheading>
       </div>
       <CdcLessonSlotsTable />
+      <CdcBulkReleases />
       <Paragraph>
         <Anchor href="https://www.cdc.com.sg/" isExternal>
           ComfortDelGro Driving Centre (CDC)
