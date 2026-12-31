@@ -64,8 +64,8 @@ describe("CdcBulkReleases", () => {
     const table = screen.getByRole("table", { name: "Recent bulk releases" });
     const [, ...rows] = within(table).getAllByRole("row");
     expect(rows.map(getCellTexts)).toEqual([
-      ["Thu, 3 Dec 2026, 10:31 am", "3A", "10", "24 Jan 2027"],
-      ["Mon, 26 Oct 2026, 4:47 pm", "3", "13", "-"],
+      ["Thu, 3 Dec 2026, 10:31\u00a0am", "3A", "10", "24 Jan 2027"],
+      ["Mon, 26 Oct 2026, 4:47\u00a0pm", "3", "13", "-"],
     ]);
     expect(mockGet).toHaveBeenCalledWith(
       expect.stringMatching(/\/cdc-lessons-snapshots\/releases$/),

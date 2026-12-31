@@ -34,7 +34,9 @@ export function formatSingaporeDateTime(date: string): string {
     minute: "2-digit",
     hourCycle: "h12",
     timeZone: "Asia/Singapore",
-  }).format(new Date(date));
+  })
+    .format(new Date(date))
+    .replace(/\s(?=[ap]m$)/, "\u00a0"); // Keeps "am" and "pm" on the same line as the time
 }
 
 export function formatDateTime(date: string): string {

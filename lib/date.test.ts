@@ -15,9 +15,9 @@ describe("formatDateOnly", () => {
 describe("formatSingaporeDateTime", () => {
   // Run with TZ=America/New_York to check other time zones
   it.each([
-    ["2026-12-03T02:31:11.000Z", "Thu, 3 Dec 2026, 10:31 am"],
+    ["2026-12-03T02:31:11.000Z", "Thu, 3 Dec 2026, 10:31\u00a0am"],
     // Already the next day in Singapore
-    ["2025-10-14T23:31:09.000Z", "Wed, 15 Oct 2025, 7:31 am"],
+    ["2025-10-14T23:31:09.000Z", "Wed, 15 Oct 2025, 7:31\u00a0am"],
   ])("shows %s in Singapore time", (date, text) => {
     expect(formatSingaporeDateTime(date)).toBe(text);
   });
