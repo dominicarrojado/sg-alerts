@@ -1,9 +1,25 @@
-import { formatDateOnly, parseConcertDateTime } from "./date";
+import {
+  formatDateOnly,
+  formatSingaporeDateTime,
+  parseConcertDateTime,
+} from "./date";
 
 describe("formatDateOnly", () => {
   // Run with TZ=America/New_York to check time zones west of UTC
   it("keeps the calendar day of a date without a time", () => {
     expect(formatDateOnly("2027-01-01")).toBe("1 January 2027");
+    expect(formatDateOnly("2027-01-01", "short")).toBe("1 Jan 2027");
+  });
+});
+
+describe("formatSingaporeDateTime", () => {
+  // Run with TZ=America/New_York to check other time zones
+  it.each([
+    ["2026-12-03T02:31:11.000Z", "Thu, 3 Dec 2026, 10:31 am"],
+    // Already the next day in Singapore
+    ["2025-10-14T23:31:09.000Z", "Wed, 15 Oct 2025, 7:31 am"],
+  ])("shows %s in Singapore time", (date, text) => {
+    expect(formatSingaporeDateTime(date)).toBe(text);
   });
 });
 

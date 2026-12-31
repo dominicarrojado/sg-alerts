@@ -3,6 +3,7 @@ import { useState } from "react";
 import { formatDate, formatDateTime } from "./date";
 import {
   BbdcSlotsDatesMap,
+  CdcLessonReleasesInfo,
   CdcLessonSlotsDatesInfo,
   CdcLessonSlotsDatesMap,
   CdcSimulatorSlotsDatesMap,
@@ -951,6 +952,33 @@ export function useGetTotoDraws() {
   };
 
   return [fetchStatus, totoDrawsInfo, getTotoDraws] as const;
+}
+
+export function useGetCdcLessonReleases() {
+  const [fetchStatus, setFetchStatus] = useState(FetchStatus.Idle);
+  const [releasesInfo, setReleasesInfo] = useState<CdcLessonReleasesInfo>({
+    items: [],
+  });
+  const getReleases = async () => {
+    try {
+      setFetchStatus(FetchStatus.Loading);
+
+      const axios = (await import("axios")).default;
+      const res = await axios.get(`${API_URL}${ApiEndpoint.CdcLessonReleases}`);
+      const resData = res.data;
+
+      if (!Array.isArray(resData?.items)) {
+        throw new Error("Invalid data");
+      }
+
+      setReleasesInfo(resData);
+      setFetchStatus(FetchStatus.Success);
+    } catch (err) {
+      setFetchStatus(FetchStatus.Failure);
+    }
+  };
+
+  return [fetchStatus, releasesInfo, getReleases] as const;
 }
 
 export function useGetFacilitySlotsInfo(service: FacilityService) {

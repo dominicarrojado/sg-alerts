@@ -256,6 +256,17 @@ export type CdcLessonSlotsInfo = {
 };
 export type CdcLessonSlotsInfoItems = Array<CdcLessonSlotsInfo>;
 
+export type CdcLessonRelease = {
+  service: CdcLessonsService.AUTO_CAR | CdcLessonsService.MANUAL_CAR;
+  slotsCount: number;
+  earliestDate?: string;
+  detectedAt: string;
+};
+
+export type CdcLessonReleasesInfo = {
+  items: Array<CdcLessonRelease>;
+};
+
 export type CdcClass2LessonSlotsInfo = {
   service: CdcLessonsService;
   title: string;

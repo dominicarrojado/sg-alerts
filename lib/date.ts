@@ -1,10 +1,13 @@
 import type { ChartRange } from "./enums";
 
-export function formatDate(date: string): string {
+export function formatDate(
+  date: string,
+  month: Intl.DateTimeFormatOptions["month"] = "long",
+): string {
   const dateObj = new Date(date);
   const formattedDate = new Intl.DateTimeFormat("en-GB", {
     year: "numeric",
-    month: "long",
+    month,
     day: "numeric",
   }).format(dateObj);
 
@@ -13,8 +16,25 @@ export function formatDate(date: string): string {
 
 // Parses a date without a time (YYYY-MM-DD) as local time, because UTC would
 // show the previous day to visitors west of Singapore.
-export function formatDateOnly(date: string): string {
-  return formatDate(`${date}T00:00:00`);
+export function formatDateOnly(
+  date: string,
+  month?: Intl.DateTimeFormatOptions["month"],
+): string {
+  return formatDate(`${date}T00:00:00`, month);
+}
+
+// Shows Singapore time to every visitor, whatever their own time zone is.
+export function formatSingaporeDateTime(date: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h12",
+    timeZone: "Asia/Singapore",
+  }).format(new Date(date));
 }
 
 export function formatDateTime(date: string): string {

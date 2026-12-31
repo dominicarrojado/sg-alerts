@@ -242,6 +242,7 @@ export enum ApiEndpoint {
   JapanVisaLastSlotsInfo = "/japan-visa-checker/slots-last-available-dates",
   CdcSlotsInfo = "/cdc-checker/slots-info",
   CdcLessonLastSlotsInfo = "/cdc-lessons-checker/slots-info",
+  CdcLessonReleases = "/cdc-lessons-snapshots/releases",
   DepositRatesInfo = "/deposit-rates-checker/deposit-rates-info",
   DepositRatesChartData = "/deposit-rates-snapshots/chart-data",
   FlightsInfo = "/flight-checker/flights-info",
